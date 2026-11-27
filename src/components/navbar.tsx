@@ -88,6 +88,17 @@ export function Navbar() {
       </Link>
 
       <Link
+        href="/newsletter/"
+        aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}
+        className={cn(
+          "text-sm font-medium transition-colors hover:text-primary-foreground/80",
+          pathname.startsWith("/newsletter") ? "text-white" : "text-primary-foreground/60"
+        )}
+      >
+        Newsletter
+      </Link>
+
+      <Link
         href="/about"
         className={cn(
             "text-sm font-medium transition-colors hover:text-primary-foreground/80",
@@ -129,6 +140,7 @@ export function Navbar() {
             </AccordionItem>
         </Accordion>
         <Link href="/articles" onClick={handleLinkClick} className={cn("block py-2 text-lg font-medium", pathname.startsWith("/articles") ? "text-white" : "text-primary-foreground/60")}>Articles</Link>
+        <Link href="/newsletter/" onClick={handleLinkClick} aria-current={pathname.startsWith("/newsletter") ? "page" : undefined} className={cn("block py-2 text-lg font-medium", pathname.startsWith("/newsletter") ? "text-white" : "text-primary-foreground/60")}>Newsletter</Link>
         <Link href="/about" onClick={handleLinkClick} className={cn("block py-2 text-lg font-medium", pathname === "/about" ? "text-white" : "text-primary-foreground/60")}>About Us</Link>
         <Link href="/contact" onClick={handleLinkClick} className={cn("block py-2 text-lg font-medium", pathname === "/contact" ? "text-white" : "text-primary-foreground/60")}>Contact</Link>
         <Link href="/contact" onClick={handleLinkClick} className="inline-flex items-center rounded-md bg-accent px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-accent/90">Talk To Me Today</Link>
@@ -143,12 +155,12 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-3 lg:flex xl:gap-6">
           <DesktopNavLinks />
         </nav>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -156,7 +168,7 @@ export function Navbar() {
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="bg-primary text-primary-foreground">
+            <SheetContent side="left" className="overflow-y-auto bg-primary text-primary-foreground">
               <div className="grid gap-6 p-6">
                  <Link href="/" onClick={handleLinkClick} className="flex items-center gap-2">
                       <Image src="/cruise-aboard-logo.png" alt="Cruise Aboard Logo" width={1940} height={1100} className="h-8 w-auto" />
