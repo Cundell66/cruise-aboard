@@ -4,6 +4,7 @@ export function Footer() {
   return (
     <footer className="w-full text-center p-4 mt-8 border-t-4 text-sm text-muted-foreground">
       <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-4 font-medium">
+        <Link href="/newsletter/" className="hover:text-primary transition-colors">Newsletter</Link>
         <Link href="/terms" className="hover:text-primary transition-colors">Terms &amp; Conditions</Link>
         <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
         <Link href="/cookies" className="hover:text-primary transition-colors">Cookie Policy</Link>
