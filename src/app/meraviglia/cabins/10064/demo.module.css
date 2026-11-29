@@ -1,0 +1,40 @@
+/* Hallmark · existing Cruise Aboard brand · completed fictional cabin comparison · existing chrome preserved */
+/* Critique: photo-led record, compact facts, sample review visibly separate; no genuine customer claims. */
+.page { max-width: 76rem; }
+.notice { padding: .65rem .85rem; margin-bottom: .8rem; border-left: 3px solid hsl(var(--primary)); background: hsl(var(--secondary)); font-size: .875rem; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .9rem 1rem; }
+.rating { display: grid; gap: .1rem; color: hsl(var(--primary)); text-align: right; min-height: 2.75rem; }
+.rating span { font-size: .875rem; text-decoration: underline; }
+.overview { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.hero img { width: 100%; height: auto; max-height: 24rem; aspect-ratio: 16/9; object-fit: cover; display: block; border-radius: var(--radius); }
+.hero figcaption, .small, .byline, .end, .gallery figcaption { font-size: .875rem; color: hsl(var(--muted-foreground)); }
+.hero figcaption { margin-top: .4rem; }
+.hero figcaption a, .gallery a, .end a { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: .2rem; }
+.snapshot h2 { margin-bottom: .5rem; }
+.highlight { font-weight: 600; margin-block: .9rem .35rem; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; margin-top: 1.5rem; align-items: start; }
+.details > p { margin-block: .35rem .5rem; }
+.review { border-top: 3px solid hsl(var(--primary)); background: hsl(var(--secondary)); padding: 1rem 1.25rem; border-radius: var(--radius); scroll-margin-top: 6rem; }
+.reviewHeading { display: flex; gap: 1rem; justify-content: space-between; align-items: start; }
+.score { font-weight: 700; white-space: nowrap; color: hsl(var(--primary)); }
+.score span { font-size: .8rem; font-weight: 400; }
+.review h3 { margin-top: .85rem; }
+.review p { margin-top: .4rem; max-width: 65ch; }
+.review .small, .review .byline, .review dt { color: hsl(var(--foreground)); }
+.byline { margin-block: .5rem .8rem; }
+.gallery { margin-top: 1rem; scroll-margin-top: 6rem; }
+.galleryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; padding-top: .75rem; }
+.gallery img { width: 100%; height: auto; display: block; border-radius: var(--radius); }
+.gallery figcaption { margin-top: .5rem; overflow-wrap: anywhere; }
+.end { margin-top: 1.25rem; }
+@media (max-width: 44rem) {
+ .heading { align-items: start; }
+ .rating { text-align: right; max-width: 8rem; }
+ .overview, .columns, .galleryGrid { grid-template-columns: minmax(0, 1fr); }
+ .overview { gap: .75rem; }
+ .columns { gap: 1.25rem; margin-top: 1rem; }
+ .hero img { max-height: 14rem; }
+ .snapshot h2 { display: none; }
+ .snapshot .highlight { margin-top: .5rem; }
+ .review { padding: .9rem 1rem; }
+}

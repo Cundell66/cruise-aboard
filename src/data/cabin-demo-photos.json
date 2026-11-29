@@ -1,0 +1,22 @@
+{
+  "photos": [
+    {
+      "src": "/images/cabin-demo/msc-generic.jpg",
+      "alt": "Cruise cabin with a double bed, MSC-branded runner, towels and a lowered upper bunk with ladder.",
+      "caption": "Illustrative MSC cruise cabin; ship and cabin number unverified. Not MSC Meraviglia cabin 10064 and not a customer submission.",
+      "credit": "MSC Cruise cabin (Каюта).jpg — Almagul Ibragimova, Wikimedia Commons, CC0 1.0 Universal. JPEG recompression only; no crop or retouching.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:MSC_Cruise_cabin_%28%D0%9A%D0%B0%D1%8E%D1%82%D0%B0%29.jpg",
+      "licence": "CC0 1.0 Universal",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "src": "/images/cabin-demo/msc-opera.jpg",
+      "alt": "Cruise cabin with a double bed, green curtains, two bedside lamps and folded bedding on the bed.",
+      "caption": "Illustrative cabin aboard MSC Opera, photographed July 2022; not MSC Meraviglia cabin 10064 and not a customer submission.",
+      "credit": "MSC Opera Cruise cabin (July 2022).jpg — Dr Salvus, Wikimedia Commons, CC BY-SA 4.0. Proportionally resized to 1600px maximum and JPEG recompressed; no crop or retouching.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:MSC_Opera_Cruise_cabin_%28July_2022%29.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ]
+}
