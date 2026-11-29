@@ -5,7 +5,11 @@ const path = require('node:path');
 const Module = require('node:module');
 const React = require('react');
 let lucide;
+let previewFixture;
 const project = path.resolve(__dirname, '..');
+function snapshotFixture() {
+  return { version: 1, generatedAt: '2026-11-29T12:00:00.000Z', cabin: { key: 'msc-meraviglia:10062', ship: 'MSC Meraviglia', number: '10062', deck: 10, occupancy: 4, type: 'Balcony', categoryCode: 'BR1', categoryName: 'Deluxe Balcony', balcony: 'Glass', obstructed: false, connecting: false, accessible: false, whirlpool: false, bathroom: 'Shower', bedSetup: 'Synthetic bunks', mainBedPosition: 'Unknown', advice: '' } };
+}
 function load(relative) {
   const filename = path.join(project, relative);
   assert.ok(fs.existsSync(filename), `Missing cabin feature: ${relative}`);
@@ -17,6 +21,7 @@ function load(relative) {
   mod.filename = filename;
   mod.paths = Module._nodeModulePaths(path.dirname(filename));
   mod.require = function(name) {
+    if (name.endsWith('cabin-preview.json') && previewFixture) return previewFixture;
     if (name === 'lucide-react') return lucide;
     if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => key === '__esModule' ? false : String(key) });
     if (name.startsWith('@/')) {
@@ -30,6 +35,14 @@ function load(relative) {
   mod._compile(compiled.outputText, filename);
   return mod.exports;
 }
+test('snapshot facts and plain-text advice render without changing genuine reviews or leaking HTML', async () => {
+ lucide=await import('lucide-react'); process.env.CABIN_PROTOTYPE='1'; delete process.env.VERCEL_ENV;
+ previewFixture={version:1,generatedAt:'2026-11-29T12:00:00Z',cabin:{key:'msc-meraviglia:10062',ship:'MSC Meraviglia',number:'10062',deck:11,occupancy:3,type:'Balcony',categoryCode:'TEST',categoryName:'Synthetic',balcony:'Glass',obstructed:null,connecting:null,accessible:false,whirlpool:false,bathroom:'Shower',bedSetup:'Synthetic bunks',mainBedPosition:'By balcony',advice:'<script>EVIL</script>'}};
+ try {
+  const html=require('react-dom/server').renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10062/page.tsx').default));
+  assert.match(html,/Main bed position: By balcony/); assert.match(html,/TEST \/ Synthetic/); assert.match(html,/3 people/); assert.match(html,/Cruise Aboard Advice/); assert.match(html,/&lt;script&gt;EVIL&lt;\/script&gt;/); assert.doesNotMatch(html,/<script>EVIL/); assert.match(html,/0 guest reviews/); assert.match(html,/Unknown/);
+ } finally {previewFixture=undefined;}
+});
 test('private cabin route renders sourced facts separately from zero guest reviews', async () => {
   lucide = await import('lucide-react');
   process.env.CABIN_PROTOTYPE = '1';
@@ -87,4 +100,26 @@ test('prototype route is unavailable unless explicitly enabled', () => {
   delete process.env.CABIN_PROTOTYPE;
   const page = load('src/app/meraviglia/cabins/10062/page.tsx');
   assert.throws(() => page.default(), error => error.digest === 'NEXT_HTTP_ERROR_FALLBACK;404');
+});
+
+test('snapshot occupancy of one renders singular person', async () => {
+  lucide = await import('lucide-react'); process.env.VERCEL_ENV = 'preview';
+  previewFixture = snapshotFixture();
+  previewFixture.cabin.occupancy = 1;
+  try {
+    const html = require('react-dom/server').renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10062/page.tsx').default));
+    assert.match(html, /1 person/);
+    assert.doesNotMatch(html, /1 people/);
+  } finally { previewFixture = undefined; delete process.env.VERCEL_ENV; }
+});
+
+test('known main-bed position is not contradicted by the unknowns list', async () => {
+  lucide = await import('lucide-react'); process.env.VERCEL_ENV = 'preview';
+  previewFixture = snapshotFixture();
+  previewFixture.cabin.mainBedPosition = 'By balcony';
+  try {
+    const html = require('react-dom/server').renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10062/page.tsx').default));
+    assert.match(html, /Main bed position: By balcony/);
+    assert.doesNotMatch(html, /<dt>Bed or sofa by the balcony<\/dt><dd>Unknown<\/dd>/);
+  } finally { previewFixture = undefined; delete process.env.VERCEL_ENV; }
 });

@@ -10,3 +10,16 @@ test('directory renders twenty source cabins plus labelled demo behind the produ
 test('solo-capacity shell uses person rather than people',async(t)=>{const old=process.env.VERCEL_ENV;t.after(()=>{if(old===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=old;});process.env.VERCEL_ENV='preview';const c=load().cabins.find(c=>c.capacity==='1');assert.ok(c,'sample includes a solo cabin');const Page=renderModule('src/app/meraviglia/cabins/[cabinNumber]/page.tsx').default;const html=require('react-dom/server').renderToStaticMarkup(await Page({params:Promise.resolve({cabinNumber:c.number})}));assert.match(html,/1 person/);assert.doesNotMatch(html,/1 people/);});
 test('filters AND together, search by number and exclude unknown only for explicit predicates',()=>{const {cabins,filterCabins}=load();assert.equal(typeof filterCabins,'function');assert.equal(filterCabins(cabins,{}).length,20);assert.deepEqual(filterCabins(cabins,{q:'10062',type:'Balcony',deck:'10',capacity:'4'}).map(c=>c.number),['10062']);assert.equal(filterCabins(cabins,{q:'10062',type:'Interior'}).length,0);assert.equal(filterCabins(cabins,{q:'99999'}).length,0);const unknown={...cabins[0],connecting:'Unknown',accessible:'Unknown'};assert.equal(filterCabins([unknown],{}).length,1);assert.equal(filterCabins([unknown],{connecting:'No'}).length,0);assert.ok(filterCabins(cabins,{connecting:'Yes'}).every(c=>c.connecting.startsWith('Yes')));});
 test('sample contains exactly twenty real cabins covering all decks and categories',()=>{const {cabins}=load();assert.equal(cabins.length,20);assert.equal(new Set(cabins.map(c=>c.number)).size,20);assert.ok(cabins.some(c=>c.number==='10062'));assert.ok(!cabins.some(c=>c.number==='10064'));assert.equal(new Set(cabins.map(c=>c.deck)).size,11);assert.equal(new Set(cabins.map(c=>c.type)).size,5);assert.equal(new Set(cabins.map(c=>c.category)).size,17);});
+
+test('checked snapshot facts feed the finder without altering supplied source rows',()=>{
+ const {cabins,filterCabins,applyCabinPreview}=load();
+ assert.equal(typeof applyCabinPreview,'function','A checked-preview directory projection is required');
+ const before=JSON.stringify(cabins);
+ const checked={key:'msc-meraviglia:10062',number:'10062',deck:11,occupancy:1,type:'Interior',categoryCode:'TEST',categoryName:'Synthetic',balcony:'Unknown',obstructed:null,connecting:null,accessible:null,whirlpool:null,bathroom:'Unknown',bedSetup:'Unknown'};
+ const records=applyCabinPreview(cabins,checked);
+ assert.equal(records.length,20); assert.equal(JSON.stringify(cabins),before);
+ assert.deepEqual(filterCabins(records,{q:'10062',deck:'11',capacity:'1',type:'Interior'}).map(c=>c.number),['10062']);
+ assert.equal(filterCabins(records,{q:'10062',connecting:'No'}).length,0);
+ assert.equal(records.find(c=>c.number==='10062').connecting,'Unknown');
+ assert.equal(records.filter((c,i)=>c!==cabins[i]).length,1);
+});
