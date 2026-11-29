@@ -1,22 +1,73 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CabinPhotoHero } from '@/components/cabins/cabin-photo-hero';
+import type { CabinPhoto } from '@/lib/cabin-photos';
+import { CabinGuestReviews } from '@/components/cabins/cabin-guest-reviews';
+import { guestReviewSummary, isCabinPrototypeEnabled, type CabinEntry } from '@/lib/cabin-reviews';
 import { cabins } from '@/lib/cabin-directory';
-import { isCabinPrototypeEnabled } from '@/lib/cabin-reviews';
-import styles from '../directory.module.css';
+import styles from '../10062/cabin.module.css';
+
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {title:'MSC Meraviglia cabin record | Private prototype',robots:{index:false,follow:false}};
+
+export const metadata: Metadata = {
+  title: 'Private prototype | MSC Meraviglia cabin record | Cruise Aboard',
+  description: 'Private cabin design preview. Supplied cabin information is unverified; no guest reviews have been supplied.',
+  robots: { index: false, follow: false },
+};
+
 export default async function CabinShellPage({params}: {params: Promise<{cabinNumber:string}>}) {
-  if (!isCabinPrototypeEnabled(process.env.VERCEL_ENV,process.env.CABIN_PROTOTYPE)) notFound();
+  if (!isCabinPrototypeEnabled(process.env.VERCEL_ENV, process.env.CABIN_PROTOTYPE)) notFound();
   const {cabinNumber}=await params;
   const cabin=cabins.find(c=>c.number===cabinNumber);
   if (!cabin) notFound();
-  const facts = [['Cabin type',cabin.type],['Deck',cabin.deck],['Recorded capacity',cabin.capacity+' '+(cabin.capacity==='1'?'person':'people')],['MSC category',cabin.code+' / '+cabin.category],['Balcony type',cabin.balcony],['Obstructed view',cabin.obstructed],['Connecting cabin',cabin.connecting],['Accessible cabin',cabin.accessible],['Bathroom',cabin.bathroom],['Whirlpool',cabin.whirlpool],['Recorded bed setup',cabin.beds],['Bed position','Unknown'],['Directly above and below','Unknown'],['Distance to lifts and stairs','Unknown']];
-  return <main className={styles.page}>
-    <nav aria-label="Breadcrumb"><Link href="/meraviglia/cabins/">Back to cabin finder</Link><span> / Cabin {cabin.number}</span></nav>
-    <header className={styles.hero}><h1 className="font-headline">Cabin {cabin.number}</h1><p>{cabin.type} cabin on MSC Meraviglia</p></header>
-    <p className={styles.notice}><strong>Private shell record.</strong> Charlie’s supplied spreadsheet; not independently verified. Missing information means unknown, not no. Recorded capacity is not live availability.</p>
-    <section aria-labelledby="facts-title"><h2 id="facts-title" className="font-headline">Cabin information</h2><dl className={styles.facts}>{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
-    <section aria-labelledby="reviews-title"><h2 id="reviews-title" className="font-headline">0 guest reviews</h2><p>No guest reviews yet. No photos supplied for this cabin.</p><p>This shell has no submission form or saving connection.</p></section>
-  </main>;
+  const notes: readonly CabinEntry[] = [];
+  const summary = guestReviewSummary(notes);
+  const facts = [['MSC category',cabin.code+' / '+cabin.category],['Balcony',cabin.balcony],['Obstructed view',cabin.obstructed],['Connecting cabin',cabin.connecting],['Accessible cabin',cabin.accessible],['Bathroom',cabin.bathroom],['Whirlpool',cabin.whirlpool]];
+  return (
+    <main className={styles.page} id="cabin-content">
+      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+        <Link href="/ships/msc-meraviglia/">MSC Meraviglia</Link><span aria-hidden="true">/</span><span aria-current="page">Cabin {cabin.number}</span>
+      </nav>
+      <header className={styles.hero}>
+        <div>
+          <h1 className="font-headline">Cabin {cabin.number}</h1>
+          <p className={styles.lede}>{cabin.type} cabin on MSC Meraviglia</p>
+          <a href="#guest-reviews" className={styles.reviewLink}>{summary.count} guest reviews</a>
+        </div>
+        <dl className={styles.snapshot} aria-label="At a glance, supplied information">
+          <div><dt>Cabin type</dt><dd>{cabin.type}</dd></div>
+          <div><dt>Deck</dt><dd>{cabin.deck}</dd></div>
+          <div><dt>Recorded capacity</dt><dd>{cabin.capacity} {cabin.capacity==='1'?'person':'people'}</dd></div>
+        </dl>
+      </header>
+      <CabinPhotoHero photos={[] as readonly CabinPhoto[]} ship="msc-meraviglia" cabin={cabin.number} />
+      <p className={styles.source}><strong>Private prototype.</strong> Supplied by Charlie’s spreadsheet; not independently verified.</p>
+      <section id="cabin-information" aria-labelledby="information-title" className={styles.information}>
+        <div className={styles.sectionHeading}>
+          <h2 id="information-title" className="font-headline">Cabin information</h2>
+        </div>
+        <dl className={styles.facts}>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </section>
+      <CabinGuestReviews entries={notes} />
+      <div className={styles.supporting}>
+        <details><summary>Sleeping arrangements</summary>
+
+          <p>Recorded bed setup: {cabin.beds}.</p>
+          <p className={styles.label}>Charlie’s supplied configuration note, not a guest review</p>
+          <p className={styles.caution}>The exact arrangement still needs confirmation. No age guidance is being presented as verified policy.</p>
+        </details>
+        <details><summary>Location &amp; unknowns</summary>
+          <p>Not yet confirmed. Missing information doesn’t mean “no”.</p>
+          <dl className={styles.unknownList}>
+            {['Bed or sofa by the balcony', 'What’s directly above', 'What’s directly below', 'Distance to lifts and stairs'].map(label => <div key={label}><dt>{label}</dt><dd>Unknown</dd></div>)}
+          </dl>
+        </details>
+        <details><summary>Photos, sources &amp; limitations</summary>
+          <p>No cabin photos or videos supplied. Only approved, permission-confirmed guest photos of this exact cabin can become the hero.</p>
+          <p>All supplied details need confirmation before publication. Recorded capacity isn’t a live availability check. No deck map or review collection is connected; nothing can be submitted or saved.</p>
+        </details>
+      </div>
+    </main>
+  );
 }

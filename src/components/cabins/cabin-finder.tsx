@@ -28,10 +28,10 @@ export function CabinFinder({ cabins }: { cabins: readonly SampleCabin[] }) {
         {select('connecting','Connecting cabin',['Yes','No'])}{select('accessible','Accessible cabin',['Yes','No'])}{select('bathroom','Bathroom',values('bathroom'))}{select('obstructed','Obstructed view',values('obstructed'))}{select('whirlpool','Whirlpool',['Yes','No'])}
       </div><p>Filters use recorded details only. Missing information means unknown, not no.</p></details>
     </div>
-    <div className={styles.resultsHeading}><p role="status" aria-live="polite"><strong>{results.length}</strong> of {cabins.length} sample cabins</p><button type="button" onClick={clear}>Clear all filters</button></div>
-    {results.length === 0 ? <div className={styles.empty}><h2>No matching cabins</h2><p>Try another number or remove a filter. Only {cabins.length} sample cabins are included.</p><button type="button" onClick={clear}>Show all sample cabins</button></div> : <ul className={styles.grid}>{results.map(cabin => <li key={cabin.number} data-cabin-number={cabin.number}><article className={styles.card}>
+    <div className={styles.resultsHeading}><p role="status" aria-live="polite"><strong>{results.length}</strong> of {cabins.length} preview records</p><button type="button" onClick={clear}>Clear all filters</button></div>
+    {results.length === 0 ? <div className={styles.empty}><h2>No matching cabins</h2><p>Try another number or remove a filter. Only {cabins.length} preview records are included.</p><button type="button" onClick={clear}>Show all preview records</button></div> : <ul className={styles.grid}>{results.map(cabin => <li key={cabin.number} data-cabin-number={cabin.number}><article className={styles.card}>
       <p className={styles.type}>{cabin.type}</p><h2 className="font-headline"><Link href={'/meraviglia/cabins/'+cabin.number+'/'}>Cabin {cabin.number}</Link></h2>
-      <p className={styles.category}>{cabin.category}</p><dl className={styles.snapshot}><div><dt>Deck</dt><dd>{cabin.deck}</dd></div><div><dt>Recorded capacity</dt><dd>{cabin.capacity} {cabin.capacity==='1'?'person':'people'}</dd></div></dl><p className={styles.review}>0 guest reviews</p>
+      <p className={styles.category}>{cabin.category}</p><dl className={styles.snapshot}><div><dt>Deck</dt><dd>{cabin.deck}</dd></div><div><dt>Recorded capacity</dt><dd>{cabin.capacity} {cabin.capacity==='1'?'person':'people'}</dd></div></dl><p className={styles.review}>{cabin.number==='10064'?'Demo — fictional details · 4/5 sample rating · 1 sample review (not genuine guest feedback)':'0 guest reviews'}</p>
     </article></li>)}</ul>}
   </section>;
 }
