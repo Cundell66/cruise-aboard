@@ -4,7 +4,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -108,6 +108,16 @@ export function Navbar() {
         About Us
       </Link>
       <Link
+        href="/quote/"
+        aria-current={pathname.startsWith("/quote") ? "page" : undefined}
+        className={cn(
+          "text-sm font-medium transition-colors hover:text-primary-foreground/80",
+          pathname.startsWith("/quote") ? "text-white" : "text-primary-foreground/60"
+        )}
+      >
+        Get a quote
+      </Link>
+      <Link
         href="/contact"
         className={cn(
             "text-sm font-medium transition-colors hover:text-primary-foreground/80",
@@ -142,6 +152,7 @@ export function Navbar() {
         <Link href="/articles" onClick={handleLinkClick} className={cn("block py-2 text-lg font-medium", pathname.startsWith("/articles") ? "text-white" : "text-primary-foreground/60")}>Articles</Link>
         <Link href="/newsletter/" onClick={handleLinkClick} aria-current={pathname.startsWith("/newsletter") ? "page" : undefined} className={cn("block py-2 text-lg font-medium", pathname.startsWith("/newsletter") ? "text-white" : "text-primary-foreground/60")}>Newsletter</Link>
         <Link href="/about" onClick={handleLinkClick} className={cn("block py-2 text-lg font-medium", pathname === "/about" ? "text-white" : "text-primary-foreground/60")}>About Us</Link>
+        <Link href="/quote/" onClick={handleLinkClick} aria-current={pathname.startsWith("/quote") ? "page" : undefined} className={cn("block py-2 text-lg font-medium", pathname.startsWith("/quote") ? "text-white" : "text-primary-foreground/60")}>Get a quote</Link>
         <Link href="/contact" onClick={handleLinkClick} className={cn("block py-2 text-lg font-medium", pathname === "/contact" ? "text-white" : "text-primary-foreground/60")}>Contact</Link>
         <Link href="/contact" onClick={handleLinkClick} className="inline-flex items-center rounded-md bg-accent px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-accent/90">Talk To Me Today</Link>
     </>
@@ -155,7 +166,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-3 lg:flex xl:gap-6">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-3 lg:flex xl:gap-6">
           <DesktopNavLinks />
         </nav>
 
@@ -169,11 +180,13 @@ export function Navbar() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="overflow-y-auto bg-primary text-primary-foreground">
+              <SheetTitle className="sr-only">Site navigation</SheetTitle>
+              <SheetDescription className="sr-only">Browse Cruise Aboard pages.</SheetDescription>
               <div className="grid gap-6 p-6">
                  <Link href="/" onClick={handleLinkClick} className="flex items-center gap-2">
                       <Image src="/cruise-aboard-logo.png" alt="Cruise Aboard Logo" width={1940} height={1100} className="h-8 w-auto" />
                   </Link>
-                <nav className="grid gap-4">
+                <nav aria-label="Mobile navigation" className="grid gap-4">
                   <MobileNavLinks />
                 </nav>
               </div>
