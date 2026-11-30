@@ -20,6 +20,14 @@ Actual catalogue GETs were exercised for Virtuosa and Preziosa; see local `../ev
 
 Direct Widgety credentials, MSC Full Pricing entitlement, exact sailing/grade mapping, authoritative stock semantics and freshness still require secure verification. Do not treat missing/null/zero prices, omitted grades, Waitlist/Closed, or one sold-out grade as proof every cabin type is sold out. Never put TOKEN/APPID in browser bundles or logs.
 
+## UK dates, Voyagers emphasis and Widgety connection check
+
+All displayed sailing/range dates use DD/MM/YYYY; valid range values remain canonical ISO internally. Flexible text fields preserve partial edits and validate real calendar dates. Changing date mode clears stock-dependent cabin/grade choices while preserving the entered range, guest and membership details. Voyagers Add/Edit buttons use the existing gold accent with dark text, with the requested pricing-check explanation above.
+
+Preview-only GET `/api/quote/provider-status/` checks existing server TOKEN/APPID with one bounded MSC v2 request. It returns only normalized connection/configuration results; it never returns keys, supplier records or a claim of verified inventory. `connected` is not proof of Full Pricing entitlement or grade mapping. Local actual check reports `not_configured`; hosted result remains unverified behind the existing Vercel sign-in. Production returns 404. This diagnostic is not an automatic refresh job.
+
+06:00 and 18:00 Europe/London persisted snapshots are proposed, not active. Storage/account permissions, current Widgety entitlement, retention agreement and any cost must be established before activation. Use hosted timezone-aware scheduling and last-good atomic publication, not the laptop or Git history as the supplier-data store.
+
 ## Executed checks
 
 Use the installed project Node executable without native TypeScript stripping:
