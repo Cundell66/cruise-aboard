@@ -1,37 +1,80 @@
 'use strict';
-const KEY = 'msc-meraviglia:10062';
+const RECORD_KEY = /^msc-meraviglia:(\d{4,5})$/;
+const SHIP = 'MSC Meraviglia';
+const STATUS = 'Draft';
+const PUBLIC_FIELDS = ['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
+const MAX_CABINS = 50;
+
+function projectRow(r) {
+ const invalid = () => { throw new Error('Invalid cabin data'); };
+ if (!r || typeof r !== 'object' || Array.isArray(r)) invalid();
+ const key = r['Record Key'];
+ const match = typeof key === 'string' ? RECORD_KEY.exec(key) : null;
+ if (!match) invalid();
+ if (r.Ship !== SHIP) invalid();
+ const number = String(r['Cabin Number'] == null ? '' : r['Cabin Number']);
+ if (number !== match[1]) invalid();
+ if (r['Publication Status'] !== STATUS) invalid();
+ for (const [field, max] of [['Deck',19],['Overall Occupancy',8]]) {
+  const v = r[field];
+  if (!['string','number'].includes(typeof v) || !/^\d+$/.test(String(v)) || Number(v) < 1 || Number(v) > max) invalid();
+ }
+ for (const field of ['Cabin Type','MSC Category Code','MSC Category Name','Balcony Type','Bathroom Type','Bed Setup','Main Bed Position','Cruise Aboard Advice']) {
+  if (r[field] == null && ['Cruise Aboard Advice','Balcony Type','Main Bed Position'].includes(field)) continue;
+  if (typeof r[field] !== 'string' || r[field].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(r[field])) invalid();
+ }
+ if (!['Unknown','By balcony','By bathroom','',null,undefined].includes(r['Main Bed Position'])) invalid();
+ const tri = name => {
+  const value = r[name];
+  if (value === true || value === false) return value;
+  if (value == null || value === '' || value === 'Unknown') return null;
+  // Supplied text may carry a linked-cabin detail, e.g. "Yes with Cabin 13247".
+  if (typeof value === 'string' && /^Yes\b/.test(value)) return true;
+  if (typeof value === 'string' && /^No\b/.test(value)) return false;
+  invalid();
+ };
+ return {
+  key, ship: SHIP, number,
+  deck: Number(r.Deck), occupancy: Number(r['Overall Occupancy']),
+  type: r['Cabin Type'], categoryCode: r['MSC Category Code'], categoryName: r['MSC Category Name'],
+  balcony: r['Balcony Type'] || 'Unknown',
+  obstructed: tri('Obstructed View?'), connecting: tri('Connecting Cabin'),
+  accessible: tri('Accessible Cabin'), whirlpool: tri('Whirlpool?'),
+  bathroom: r['Bathroom Type'], bedSetup: r['Bed Setup'],
+  mainBedPosition: r['Main Bed Position'] || 'Unknown', advice: r['Cruise Aboard Advice'] || '',
+ };
+}
+
 function projectRows(rows, now = new Date()) {
  const invalid = () => { throw new Error('Invalid cabin data'); };
- if (!Array.isArray(rows) || rows.length !== 1 || !rows[0] || typeof rows[0] !== 'object' || Array.isArray(rows[0])) invalid();
- const r = rows[0];
- if(r['Record Key'] !== KEY || r.Ship !== 'MSC Meraviglia' || String(r['Cabin Number']) !== '10062') invalid();
- for(const [field,max] of [['Deck',19],['Overall Occupancy',8]]) {
-  const v=r[field]; if(!['string','number'].includes(typeof v) || !/^\d+$/.test(String(v)) || Number(v)<1 || Number(v)>max) invalid();
- }
- for(const field of ['Cabin Type','MSC Category Code','MSC Category Name','Balcony Type','Bathroom Type','Bed Setup','Main Bed Position','Cruise Aboard Advice']) {
-  if(r[field] == null && ['Cruise Aboard Advice','Balcony Type','Main Bed Position'].includes(field)) continue;
-  if(typeof r[field] !== 'string' || r[field].length>4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(r[field])) invalid();
- }
- if(!['Unknown','By balcony','By bathroom','',null,undefined].includes(r['Main Bed Position'])) invalid();
- for(const field of ['Obstructed View?','Connecting Cabin','Accessible Cabin','Whirlpool?']) if(!['Yes','No','Unknown','',null,undefined,true,false].includes(r[field])) invalid();
- const tri = name => r[name] === 'Yes' || r[name] === true ? true : r[name] === 'No' || r[name] === false ? false : null;
- return { version: 1, generatedAt: now.toISOString(), sourceVerification: 'Supplied CSV - not independently verified', cabin: {
- key:KEY, ship:'MSC Meraviglia', number:'10062', deck:Number(r.Deck), occupancy:Number(r['Overall Occupancy']),
- type:r['Cabin Type'], categoryCode:r['MSC Category Code'], categoryName:r['MSC Category Name'], balcony:r['Balcony Type'] || 'Unknown',
- obstructed:tri('Obstructed View?'), connecting:tri('Connecting Cabin'), accessible:tri('Accessible Cabin'), whirlpool:tri('Whirlpool?'),
- bathroom:r['Bathroom Type'], bedSetup:r['Bed Setup'], mainBedPosition:r['Main Bed Position'] || 'Unknown', advice:r['Cruise Aboard Advice'] || ''
- }};
+ if (!Array.isArray(rows) || rows.length < 1 || rows.length > MAX_CABINS) invalid();
+ const cabins = rows.map(projectRow);
+ if (new Set(cabins.map(c => c.key)).size !== cabins.length) invalid();
+ if (new Set(cabins.map(c => c.number)).size !== cabins.length) invalid();
+ cabins.sort((a, b) => a.deck - b.deck || (a.number < b.number ? -1 : a.number > b.number ? 1 : 0));
+ return { version: 2, generatedAt: now.toISOString(), sourceVerification: 'Supplied CSV - not independently verified', cabins };
 }
+
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const SNAPSHOT_PATH = path.resolve(__dirname,'../src/data/cabin-preview.json');
+
+function changedRecords(previous, cabins) {
+ if (!previous || !Array.isArray(previous.cabins)) return cabins.map(c => c.key);
+ const before = new Map(previous.cabins.map(c => [c.key, JSON.stringify(c)]));
+ const changed = cabins.filter(c => before.get(c.key) !== JSON.stringify(c)).map(c => c.key);
+ const seen = new Set(cabins.map(c => c.key));
+ for (const c of before.keys()) if (!seen.has(c)) changed.push('removed:' + c);
+ return changed;
+}
+
 async function refreshSnapshot({token=process.env.SEATABLE_API_TOKEN,fetchImpl=fetch,file=SNAPSHOT_PATH,now=new Date()}={}) {
  let temporary;
  try {
   if(typeof token !== 'string' || !token.trim()) throw Error();
   const get = async (url, bearer) => {
-   const response = await fetchImpl(url,{method:'GET',headers:{Authorization:`Bearer ${bearer}`},redirect:'error',signal:AbortSignal.timeout(15000)});
+   const response = await fetchImpl(url,{method:'GET',headers:{Authorization:['Bearer',bearer].join(' ')},redirect:'error',signal:AbortSignal.timeout(15000)});
    if(!response.ok) throw Error();
    return response.json();
   };
@@ -43,12 +86,12 @@ async function refreshSnapshot({token=process.env.SEATABLE_API_TOKEN,fetchImpl=f
   let previous=null;
   try {previous=JSON.parse(await fs.readFile(file,'utf8'));} catch(e) {if(e.code !== 'ENOENT') throw e;}
   if(previous && (!Number.isFinite(Date.parse(previous.generatedAt)) || Date.parse(previous.generatedAt)>=now.getTime())) throw Error();
-  const changed=Object.keys(snapshot.cabin).filter(k=>JSON.stringify(previous?.cabin?.[k]) !== JSON.stringify(snapshot.cabin[k]));
+  const changed=changedRecords(previous,snapshot.cabins);
   temporary=`${file}.${randomUUID()}.tmp`;
   await fs.writeFile(temporary,JSON.stringify(snapshot,null,2)+'\n',{flag:'wx',mode:0o600});
   await fs.rename(temporary,file); temporary=null;
-  return {generatedAt:snapshot.generatedAt,changed};
+  return {generatedAt:snapshot.generatedAt,changed,count:snapshot.cabins.length};
  } catch {throw new Error('Refresh failed. Check secure configuration and cabin data; last good snapshot retained.');}
  finally {if(temporary) await fs.rm(temporary,{force:true}).catch(()=>{});}
 }
-module.exports = { projectRows, refreshSnapshot, SNAPSHOT_PATH };
+module.exports = { projectRow, projectRows, refreshSnapshot, changedRecords, PUBLIC_FIELDS, SNAPSHOT_PATH };

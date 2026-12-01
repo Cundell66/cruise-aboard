@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const A='a'.repeat(40), B='b'.repeat(40), M='c'.repeat(40);
-const snapshot=()=>({version:1,generatedAt:new Date().toISOString(),sourceVerification:'Supplied CSV - not independently verified',cabin:{key:'msc-meraviglia:10062',ship:'MSC Meraviglia',number:'10062',deck:10,occupancy:4,type:'Balcony',categoryCode:'BR1',categoryName:'Deluxe',balcony:'Glass',obstructed:false,connecting:null,accessible:false,whirlpool:false,bathroom:'Shower',bedSetup:'Double',mainBedPosition:'Unknown',advice:'Advice'}});
+const snapshot=()=>({version:2,generatedAt:new Date().toISOString(),sourceVerification:'Supplied CSV - not independently verified',cabins:[{key:'msc-meraviglia:10062',ship:'MSC Meraviglia',number:'10062',deck:10,occupancy:4,type:'Balcony',categoryCode:'BR1',categoryName:'Deluxe',balcony:'Glass',obstructed:false,connecting:null,accessible:false,whirlpool:false,bathroom:'Shower',bedSetup:'Double',mainBedPosition:'Unknown',advice:'Advice'}]});
 async function fixture(options={}) {
  const root=await fs.mkdtemp(path.join(process.env.TMPDIR,'publisher-'));
  await fs.mkdir(path.join(root,'src/data'),{recursive:true}); await fs.mkdir(path.join(root,'.git'));
@@ -19,7 +19,7 @@ async function fixture(options={}) {
   if(text.includes('status --porcelain')) return options.dirty||' M src/data/cabin-preview.json\0';
   if(text.includes('ls-remote')) return `${pushed?B:A}\trefs/heads/dev\n${pushed&&options.mainChanged?B:M}\trefs/heads/main\n`;
   if(text.includes('rev-parse HEAD')) return committed?B:A;
-  if(text.includes('show HEAD:')) return JSON.stringify({...snapshot(),cabin:{...snapshot().cabin,advice:options.unchanged?'Advice':'Old'}});
+  if(text.includes('show HEAD:')) return JSON.stringify({...snapshot(),cabins:[{...snapshot().cabins[0],advice:options.unchanged?'Advice':'Old'}]});
   if(text.includes('commit --only')) {committed=true;return '';}
   if(text.includes('push ')){pushed=!options.pushUnknown; if(options.pushTimeout||options.pushUnknown)throw Error('SECRET failure');return '';}
   if(text.includes('diff-tree')) return options.commitOther?'package.json\0':'src/data/cabin-preview.json\0';
@@ -30,7 +30,7 @@ async function fixture(options={}) {
 }
 test('publishes only fixed snapshot to dev and verifies deployment; strips SeaTable secret',async()=>{
  const f=await fixture();try{
-  assert.deepEqual(await f.publish(),{status:'ready',sha:B,url:'https://cruise-aboard-git-dev-paul-cundells-projects.vercel.app/meraviglia/cabins/10062/'});
+  assert.deepEqual(await f.publish(),{status:'ready',sha:B,url:'https://cruise-aboard-git-dev-paul-cundells-projects.vercel.app/meraviglia/cabins/'});
   const writes=f.calls.filter(c=>c.args.some(a=>['add','commit','push'].includes(a)));
   assert.equal(writes.length,3);
   assert.ok(writes[0].args.join(' ').endsWith('add -- src/data/cabin-preview.json'));
@@ -40,7 +40,7 @@ test('publishes only fixed snapshot to dev and verifies deployment; strips SeaTa
  }finally{await f.cleanup();}
 });
 test('refuses dangerous branch, remote, dirty or staged code and private/stale snapshot before writes',async()=>{
- for(const options of [{branch:'main'},{remote:'https://evil.test/Cundell66/cruise-aboard.git'},{remote:'https://github.com/other/repo.git'},{dirty:'?? scripts/evil.cjs\0'},{dirty:'M  package.json\0'},{snapshot:{...snapshot(),private:'SECRET'}},{snapshot:{...snapshot(),generatedAt:'bad'}},{snapshot:{...snapshot(),cabin:{...snapshot().cabin,private:'SECRET'}}}]){
+ for(const options of [{branch:'main'},{remote:'https://evil.test/Cundell66/cruise-aboard.git'},{remote:'https://github.com/other/repo.git'},{dirty:'?? scripts/evil.cjs\0'},{dirty:'M  package.json\0'},{snapshot:{...snapshot(),private:'SECRET'}},{snapshot:{...snapshot(),generatedAt:'bad'}},{snapshot:{...snapshot(),cabins:[{...snapshot().cabins[0],private:'SECRET'}]}},{snapshot:{version:1,generatedAt:new Date().toISOString(),sourceVerification:'Supplied CSV - not independently verified',cabin:snapshot().cabins[0]}},{snapshot:{...snapshot(),cabins:[...snapshot().cabins,...snapshot().cabins]}},{snapshot:{...snapshot(),cabins:[{...snapshot().cabins[0],key:'msc-meraviglia:5001',number:'5001'}]}},{snapshot:{...snapshot(),cabins:[]}}]) {
   const f=await fixture(options);try{await assert.rejects(f.publish(),/Dev publication refused/);assert.equal(f.calls.filter(c=>c.args.some(a=>['add','commit','push'].includes(a))).length,0);}finally{await f.cleanup();}
  }
 });

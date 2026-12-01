@@ -9,8 +9,8 @@ import preview from '../../../../data/cabin-preview.json';
 import styles from './cabin.module.css';
 type PreviewCabin = { key: string; ship: string; number: string; deck: number; occupancy: number; type: string; categoryCode: string; categoryName: string; balcony: string; obstructed: boolean | null; connecting: boolean | null; accessible: boolean | null; whirlpool: boolean | null; bathroom: string; bedSetup: string; mainBedPosition: string; advice: string };
 const supplied: PreviewCabin = { key: 'msc-meraviglia:10062', ship: 'MSC Meraviglia', number: '10062', deck: 10, occupancy: 4, type: 'Balcony', categoryCode: 'BR1', categoryName: 'Deluxe Balcony', balcony: 'Glass', obstructed: false, connecting: false, accessible: false, whirlpool: false, bathroom: 'Shower', bedSetup: 'bunk bed or convertible sofa bunks', mainBedPosition: 'Unknown', advice: '' };
-const snapshot = preview as { cabin: PreviewCabin; generatedAt: string } | null;
-const cabin = snapshot?.cabin ?? supplied;
+const snapshot = preview as unknown as { cabins?: PreviewCabin[]; generatedAt?: string } | null;
+const cabin = snapshot?.cabins?.find(entry => entry.number === '10062') ?? supplied;
 const yesNo = (value: boolean | null) => value === true ? 'Yes' : value === false ? 'No' : 'Unknown';
 
 export const dynamic = 'force-dynamic';

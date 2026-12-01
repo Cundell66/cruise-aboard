@@ -5,7 +5,7 @@ import { CabinPhotoHero } from '@/components/cabins/cabin-photo-hero';
 import type { CabinPhoto } from '@/lib/cabin-photos';
 import { CabinGuestReviews } from '@/components/cabins/cabin-guest-reviews';
 import { guestReviewSummary, isCabinPrototypeEnabled, type CabinEntry } from '@/lib/cabin-reviews';
-import { cabins } from '@/lib/cabin-directory';
+import { previewCabins, checkedCabin } from '@/lib/cabin-directory';
 import styles from '../10062/cabin.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -19,8 +19,9 @@ export const metadata: Metadata = {
 export default async function CabinShellPage({params}: {params: Promise<{cabinNumber:string}>}) {
   if (!isCabinPrototypeEnabled(process.env.VERCEL_ENV, process.env.CABIN_PROTOTYPE)) notFound();
   const {cabinNumber}=await params;
-  const cabin=cabins.find(c=>c.number===cabinNumber);
+  const cabin=previewCabins.find(c=>c.number===cabinNumber);
   if (!cabin) notFound();
+  const checked=checkedCabin(cabinNumber);
   const notes: readonly CabinEntry[] = [];
   const summary = guestReviewSummary(notes);
   const facts = [['MSC category',cabin.code+' / '+cabin.category],['Balcony',cabin.balcony],['Obstructed view',cabin.obstructed],['Connecting cabin',cabin.connecting],['Accessible cabin',cabin.accessible],['Bathroom',cabin.bathroom],['Whirlpool',cabin.whirlpool]];
@@ -51,6 +52,7 @@ export default async function CabinShellPage({params}: {params: Promise<{cabinNu
       </section>
       <CabinGuestReviews entries={notes} />
       <div className={styles.supporting}>
+        {checked?.advice && <details><summary>Cruise Aboard Advice</summary><p className={styles.label}>Cruise Aboard note, not a guest review; supplied information remains unverified.</p><p>{checked.advice}</p></details>}
         <details><summary>Sleeping arrangements</summary>
 
           <p>Recorded bed setup: {cabin.beds}.</p>
@@ -60,6 +62,7 @@ export default async function CabinShellPage({params}: {params: Promise<{cabinNu
         <details><summary>Location &amp; unknowns</summary>
           <p>Not yet confirmed. Missing information doesn’t mean “no”.</p>
           <dl className={styles.unknownList}>
+            {checked && <div><dt>Main bed position</dt><dd>{checked.mainBedPosition ?? 'Unknown'}</dd></div>}
             {['Bed or sofa by the balcony', 'What’s directly above', 'What’s directly below', 'Distance to lifts and stairs'].map(label => <div key={label}><dt>{label}</dt><dd>Unknown</dd></div>)}
           </dl>
         </details>

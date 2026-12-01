@@ -8,7 +8,7 @@ let lucide;
 let previewFixture;
 const project = path.resolve(__dirname, '..');
 function snapshotFixture() {
-  return { version: 1, generatedAt: '2026-11-29T12:00:00.000Z', cabin: { key: 'msc-meraviglia:10062', ship: 'MSC Meraviglia', number: '10062', deck: 10, occupancy: 4, type: 'Balcony', categoryCode: 'BR1', categoryName: 'Deluxe Balcony', balcony: 'Glass', obstructed: false, connecting: false, accessible: false, whirlpool: false, bathroom: 'Shower', bedSetup: 'Synthetic bunks', mainBedPosition: 'Unknown', advice: '' } };
+  return { version: 2, generatedAt: '2026-11-29T12:00:00.000Z', cabins: [{ key: 'msc-meraviglia:10062', ship: 'MSC Meraviglia', number: '10062', deck: 10, occupancy: 4, type: 'Balcony', categoryCode: 'BR1', categoryName: 'Deluxe Balcony', balcony: 'Glass', obstructed: false, connecting: false, accessible: false, whirlpool: false, bathroom: 'Shower', bedSetup: 'Synthetic bunks', mainBedPosition: 'Unknown', advice: '' }] };
 }
 function load(relative) {
   const filename = path.join(project, relative);
@@ -37,7 +37,7 @@ function load(relative) {
 }
 test('snapshot facts and plain-text advice render without changing genuine reviews or leaking HTML', async () => {
  lucide=await import('lucide-react'); process.env.CABIN_PROTOTYPE='1'; delete process.env.VERCEL_ENV;
- previewFixture={version:1,generatedAt:'2026-11-29T12:00:00Z',cabin:{key:'msc-meraviglia:10062',ship:'MSC Meraviglia',number:'10062',deck:11,occupancy:3,type:'Balcony',categoryCode:'TEST',categoryName:'Synthetic',balcony:'Glass',obstructed:null,connecting:null,accessible:false,whirlpool:false,bathroom:'Shower',bedSetup:'Synthetic bunks',mainBedPosition:'By balcony',advice:'<script>EVIL</script>'}};
+ previewFixture={version:2,generatedAt:'2026-11-29T12:00:00Z',cabins:[{key:'msc-meraviglia:10062',ship:'MSC Meraviglia',number:'10062',deck:11,occupancy:3,type:'Balcony',categoryCode:'TEST',categoryName:'Synthetic',balcony:'Glass',obstructed:null,connecting:null,accessible:false,whirlpool:false,bathroom:'Shower',bedSetup:'Synthetic bunks',mainBedPosition:'By balcony',advice:'<script>EVIL</script>'}]};
  try {
   const html=require('react-dom/server').renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10062/page.tsx').default));
   assert.match(html,/Main bed position: By balcony/); assert.match(html,/TEST \/ Synthetic/); assert.match(html,/3 people/); assert.match(html,/Cruise Aboard Advice/); assert.match(html,/&lt;script&gt;EVIL&lt;\/script&gt;/); assert.doesNotMatch(html,/<script>EVIL/); assert.match(html,/0 guest reviews/); assert.match(html,/Unknown/);
@@ -105,7 +105,7 @@ test('prototype route is unavailable unless explicitly enabled', () => {
 test('snapshot occupancy of one renders singular person', async () => {
   lucide = await import('lucide-react'); process.env.VERCEL_ENV = 'preview';
   previewFixture = snapshotFixture();
-  previewFixture.cabin.occupancy = 1;
+  previewFixture.cabins[0].occupancy = 1;
   try {
     const html = require('react-dom/server').renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10062/page.tsx').default));
     assert.match(html, /1 person/);
@@ -116,7 +116,7 @@ test('snapshot occupancy of one renders singular person', async () => {
 test('known main-bed position is not contradicted by the unknowns list', async () => {
   lucide = await import('lucide-react'); process.env.VERCEL_ENV = 'preview';
   previewFixture = snapshotFixture();
-  previewFixture.cabin.mainBedPosition = 'By balcony';
+  previewFixture.cabins[0].mainBedPosition = 'By balcony';
   try {
     const html = require('react-dom/server').renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10062/page.tsx').default));
     assert.match(html, /Main bed position: By balcony/);

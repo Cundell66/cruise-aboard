@@ -7,7 +7,7 @@ const execute=promisify(execFile);
 const FILE='src/data/cabin-preview.json';
 const BRANCH='prototype/meraviglia-cabin-10062';
 const GH='C:/Program Files/GitHub CLI/gh.exe';
-const URL='https://cruise-aboard-git-dev-paul-cundells-projects.vercel.app/meraviglia/cabins/10062/';
+const URL='https://cruise-aboard-git-dev-paul-cundells-projects.vercel.app/meraviglia/cabins/';
 const SHA=/^[0-9a-f]{40}$/;
 const fail=()=>{throw Error('Dev publication refused; check repository state and secure configuration.');};
 function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=async(exe,args,opts)=>(await execute(exe,args,opts)).stdout,wait=ms=>new Promise(r=>setTimeout(r,ms)),pollAttempts=12}={}) {
@@ -39,19 +39,26 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
    await guard();
    const snapshot=JSON.parse(await fs.readFile(path.join(root,FILE),'utf8'));
    const keys=(value,allowed)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===allowed.sort().join(',');
-   if(!keys(snapshot,['version','generatedAt','sourceVerification','cabin'])||snapshot.version!==1||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
+   const CABIN_KEYS=['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
+   if(!keys(snapshot,['version','generatedAt','sourceVerification','cabins'])||snapshot.version!==2||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
    const age=Date.now()-Date.parse(snapshot.generatedAt);if(!Number.isFinite(age)||age < -60000||age>3600000||new Date(snapshot.generatedAt).toISOString()!==snapshot.generatedAt)fail();
-   const c=snapshot.cabin;
-   if(!keys(c,['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'])||c.key!=='msc-meraviglia:10062'||c.ship!=='MSC Meraviglia'||c.number!=='10062')fail();
-   if(!Number.isInteger(c.deck)||c.deck<1||c.deck>19||!Number.isInteger(c.occupancy)||c.occupancy<1||c.occupancy>8)fail();
-   for(const k of ['type','categoryCode','categoryName','balcony','bathroom','bedSetup','mainBedPosition','advice'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
-   for(const k of ['obstructed','connecting','accessible','whirlpool'])if(![true,false,null].includes(c[k]))fail();
-   if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition))fail();
+   if(!Array.isArray(snapshot.cabins)||snapshot.cabins.length<1||snapshot.cabins.length>50)fail();
+   const seen=new Set();
+   for(const c of snapshot.cabins){
+    if(!keys(c,CABIN_KEYS))fail();
+    const match=/^msc-meraviglia:(\d{4,5})$/.exec(c.key);if(!match||c.number!==match[1]||c.ship!=='MSC Meraviglia')fail();
+    if(seen.has(c.number))fail();seen.add(c.number);
+    if(!Number.isInteger(c.deck)||c.deck<1||c.deck>19||!Number.isInteger(c.occupancy)||c.occupancy<1||c.occupancy>8)fail();
+    for(const k of ['type','categoryCode','categoryName','balcony','bathroom','bedSetup','mainBedPosition','advice'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
+    for(const k of ['obstructed','connecting','accessible','whirlpool'])if(![true,false,null].includes(c[k]))fail();
+    if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition))fail();
+   }
+   if(!snapshot.cabins.some(c=>c.number==='10062'&&c.key==='msc-meraviglia:10062'))fail();
    const before=await refs();
    const head=(await git('rev-parse','HEAD')).trim();if(head!==before['refs/heads/dev'])fail();
    const previous=JSON.parse(await git('show',`HEAD:${FILE}`));
    const {isDeepStrictEqual}=require('node:util');
-   if(previous&&previous.version===snapshot.version&&previous.sourceVerification===snapshot.sourceVerification&&isDeepStrictEqual(previous.cabin,c))return {status:'unchanged',sha:head,url:URL};
+   if(previous&&previous.version===snapshot.version&&previous.sourceVerification===snapshot.sourceVerification&&isDeepStrictEqual(previous.cabins,snapshot.cabins))return {status:'unchanged',sha:head,url:URL};
    await guard();
    await git('add','--',FILE);
    await guard();
