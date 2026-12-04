@@ -9,7 +9,7 @@ const require=createRequire(import.meta.url);
 const root=path.resolve(import.meta.dirname,'..');
 const runtime='C:/Users/conno/AppData/Local/hermes/workspaces/website-skills-install/quality-testing';
 const {chromium}=require(runtime+'/node_modules/playwright');
-const out=path.resolve(root,'../../cabin-review-planning/column-mapping-2026-12-04/browser-final');
+const out=path.resolve(process.env.CABIN_BROWSER_OUTPUT || path.resolve(root,'../../cabin-review-planning/column-mapping-2026-12-04/browser-final'));
 await fs.mkdir(out,{recursive:true});
 const probe=net.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));
 const base=`http://127.0.0.1:${port}`;

@@ -5,6 +5,7 @@ const STATUS = 'Draft';
 const V2_PUBLIC_FIELDS = ['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
 const PUBLIC_FIELDS = [...V2_PUBLIC_FIELDS,'label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'];
 const MAX_CABINS = 50;
+const isNotApplicable = value => typeof value === 'string' && value.trim().toUpperCase() === 'N/A';
 const IDENTITY_ERROR = 'Invalid cabin data: identity mismatch. Ship and Cabin Number must match the saved Record Key; routes are not retargeted.';
 
 function projectRow(r) {
@@ -25,7 +26,7 @@ function projectRow(r) {
   if (r[field] == null && ['Cruise Aboard Advice','Balcony Type','Main Bed Position'].includes(field)) continue;
   if (typeof r[field] !== 'string' || r[field].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(r[field])) invalid();
  }
- if (!['Unknown','By balcony','By bathroom','',null,undefined].includes(r['Main Bed Position'])) invalid();
+ if (!['Unknown','By balcony','By bathroom','',null,undefined].includes(r['Main Bed Position']) && !isNotApplicable(r['Main Bed Position'])) invalid();
  const text = name => {
   const v = r[name];
   if (v == null || v === '') return '';
@@ -36,7 +37,7 @@ function projectRow(r) {
  const tri = name => {
   const value = r[name];
   if (value === true || value === false) return value;
-  if (value == null || value === '' || value === 'Unknown') return null;
+  if (value == null || value === '' || value === 'Unknown' || isNotApplicable(value)) return null;
   // Supplied text may carry a linked-cabin detail, e.g. "Yes with Cabin 13247".
   if (typeof value === 'string' && /^Yes\b/.test(value)) return true;
   if (typeof value === 'string' && /^No\b/.test(value)) return false;

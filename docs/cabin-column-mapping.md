@@ -27,6 +27,14 @@ Identity edits must still match the saved `Record Key` and the authorised ship. 
 
 The real 10062 and dynamic templates render the saved bed setup rather than the older hardcoded admin sleeping note. No real guest reviews, photos or ratings are invented. The separate 10064 fictional example is unchanged.
 
+## Explicit N/A visibility
+
+A whole optional-field value of `N/A` (case-insensitive, ignoring surrounding spaces) means not applicable. Preserve the source value in the public snapshot, but omit its fact label, value and icon from both real cabin templates. Omit N/A notes/advice and omit the sleeping disclosure when neither an applicable bed setup nor a known applicable bed position remains. Category code/name are handled independently; keep the applicable part. Finder cards and generated filter choices also omit N/A, without removing the cabin itself.
+
+`Unknown`, empty values and `No` are not N/A and retain their existing treatment. Text merely containing N/A is not hidden. Optional predicate N/A projects to null, never false. Required Ship, Cabin Number, Deck and Overall Occupancy validation remains strict; this rule does not permit N/A identities or numbers. Private fields and the fictional 10064 remain unchanged. No SeaTable edits or automatic refresh activation are part of this change: new edits appear only after the existing refresh/deploy process.
+
+Synthetic projector → SSR tests exercise N/A on both real templates; the actual compiled-browser run uses the unchanged genuine snapshot. Set `CABIN_BROWSER_OUTPUT` for a separate receipt directory rather than overwriting previous evidence.
+
 ## Verification and remaining handover
 
 Run `node --test tests/cabin-*.test.cjs tests/cabin-access.test.mjs tests/cabin-reviews.test.mjs`, `node node_modules/typescript/lib/tsc.js --noEmit`, then `node node_modules/next/dist/bin/next build`. `node tests/cabin-column-mapping-browser.mjs` launches an owned loopback production-build server with the **preview** environment, checks real routes 10062/13245/5001 and preserved demo 10064 at 390/1365px, opens disclosures by keyboard, scans main with axe, and stops its server. External writes and requests are blocked in the browser.

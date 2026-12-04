@@ -6,6 +6,7 @@ const Module = require('node:module');
 const React = require('react');
 let lucide;
 let previewFixture;
+const {row: mappingRow}=require('./cabin-column-mapping.test.cjs');
 const project = path.resolve(__dirname, '..');
 function snapshotFixture() {
   return { version: 2, generatedAt: '2026-11-29T12:00:00.000Z', cabins: [{ key: 'msc-meraviglia:10062', ship: 'MSC Meraviglia', number: '10062', deck: 10, occupancy: 4, type: 'Balcony', categoryCode: 'BR1', categoryName: 'Deluxe Balcony', balcony: 'Glass', obstructed: false, connecting: false, accessible: false, whirlpool: false, bathroom: 'Shower', bedSetup: 'Synthetic bunks', mainBedPosition: 'Unknown', advice: '' }] };
@@ -49,6 +50,20 @@ test('original label, full predicates and configuration edits render on both rea
   } finally {previewFixture=undefined;}
  }
  delete process.env.VERCEL_ENV;
+});
+test('N/A hides optional labels, icons and disclosures on both real templates while Unknown and No remain visible', async () => {
+ lucide=await import('lucide-react'); const previous=process.env.VERCEL_ENV; process.env.VERCEL_ENV='preview';
+ const {projectRows}=require('../scripts/cabin-preview.cjs');
+ const row=mappingRow;
+ try {
+  for(const marker of ['N/A',' n/a ']) for(const number of ['10062','13245']) {
+   previewFixture=projectRows([{...row(),'Record Key':'msc-meraviglia:'+number,'Cabin Number':number,'Cabin Type':'Interior','Cabin Label':marker,'MSC Category Code':marker,'MSC Category Name':marker,'Balcony Type':marker,'Obstructed View?':marker,'Connecting Cabin':marker,'Accessible Cabin':marker,'Bathroom Type':'Unknown','Whirlpool?':'No','Bed Setup':marker,'Main Bed Position':marker,'Configuration Notes':marker,'Cruise Aboard Advice':marker}]);
+   const Page=load(number==='10062'?'src/app/meraviglia/cabins/10062/page.tsx':'src/app/meraviglia/cabins/[cabinNumber]/page.tsx').default;
+   const html=require('react-dom/server').renderToStaticMarkup(number==='10062'?React.createElement(Page):await Page({params:Promise.resolve({cabinNumber:number})}));
+   assert.doesNotMatch(html,/N\/A|n\/a|Cabin label:|>MSC category|>Balcony|>Obstructed view|>Connecting cabin|>Accessible cabin|>Main bed position|<summary>Configuration notes|<summary>Sleeping arrangements|<summary>Cruise Aboard Advice/);
+   assert.match(html,/>Bathroom/);assert.match(html,/>Unknown</);assert.match(html,/>Whirlpool/);assert.match(html,/>No</);
+  }
+ } finally {previewFixture=undefined; if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;}
 });
 test('snapshot facts and plain-text advice render without changing genuine reviews or leaking HTML', async () => {
  lucide=await import('lucide-react'); process.env.CABIN_PROTOTYPE='1'; delete process.env.VERCEL_ENV;

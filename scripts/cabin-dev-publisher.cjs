@@ -53,7 +53,7 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
     for(const k of ['type','categoryCode','categoryName','balcony','bathroom','bedSetup','mainBedPosition','advice'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
     if(snapshot.version===3)for(const k of ['label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
     for(const k of ['obstructed','connecting','accessible','whirlpool'])if(![true,false,null].includes(c[k]))fail();
-    if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition))fail();
+    if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition)&&c.mainBedPosition.trim().toUpperCase()!=='N/A')fail();
    }
    if(!snapshot.cabins.some(c=>c.number==='10062'&&c.key==='msc-meraviglia:10062'))fail();
    const before=await refs();

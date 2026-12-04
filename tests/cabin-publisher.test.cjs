@@ -74,6 +74,13 @@ test('strict publisher accepts v3 mapped text but rejects missing, private or mi
   try{await assert.rejects(f.publish(),/Dev publication refused/);assert.equal(f.calls.filter(c=>c.args.includes('add')).length,0);}finally{await f.cleanup();}
  }
 });
+test('publisher accepts N/A main-bed markers without relaxing other enum validation',async()=>{
+ for(const marker of ['N/A',' n/a ','not-a-valid-position']) {
+  const s=snapshot();s.cabins[0].mainBedPosition=marker;
+  const f=await fixture({snapshot:s});
+  try {if(marker==='not-a-valid-position')await assert.rejects(f.publish());else assert.equal((await f.publish()).status,'ready');}finally{await f.cleanup();}
+ }
+});
 test('publisher is local-only unless explicitly enabled',async()=>{
  const {createPublisher}=require('../scripts/cabin-dev-publisher.cjs');
  const publish=createPublisher({env:{},run:async()=>{throw Error('must not execute');}});

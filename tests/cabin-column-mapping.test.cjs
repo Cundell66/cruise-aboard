@@ -3,6 +3,14 @@ const assert=require('node:assert/strict');
 const {projectRows,PUBLIC_FIELDS}=require('../scripts/cabin-preview.cjs');
 const row=()=>({'Record Key':'msc-meraviglia:13245','Publication Status':'Draft','Cabin Label':'Original supplied label',Ship:'MSC Meraviglia','Cabin Number':'13245',Deck:'13','Cabin Type':'Balcony','MSC Category Code':'BR2','MSC Category Name':'Deluxe Balcony','Overall Occupancy':'4','Configuration Notes':'<script>CONFIG</script>\nThird berth only','Balcony Type':'Glass','Obstructed View?':'No — checked from plan','Connecting Cabin':'Yes with Cabin 13247','Accessible Cabin':'No (standard doorway)','Bathroom Type':'Shower','Whirlpool?':'Unknown','Bed Setup':'Edited bed setup','Private Notes':'PRIVATE_SENTINEL',NewColumn:'PRIVATE_SENTINEL'});
 module.exports={row};
+test('N/A remains explicit in optional source fields and never becomes false or an identity',()=>{
+ for(const marker of ['N/A',' n/a ']) {
+  const c=projectRows([{...row(),'Obstructed View?':marker,'Connecting Cabin':marker,'Accessible Cabin':marker,'Whirlpool?':marker,'Main Bed Position':marker}]).cabins[0];
+  for(const field of ['obstructed','connecting','accessible','whirlpool'])assert.equal(c[field],null);
+  for(const field of ['obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails','mainBedPosition'])assert.equal(c[field],marker);
+ }
+ for(const field of ['Ship','Cabin Number','Deck','Overall Occupancy'])assert.throws(()=>projectRows([{...row(),[field]:'N/A'}]));
+});
 test('identity edits fail clearly rather than silently moving a cabin to a different route',()=>{
  for(const edit of [{Ship:'Other ship'},{'Cabin Number':'13247'}])assert.throws(()=>projectRows([{...row(),...edit}]),/Invalid cabin data: identity mismatch/);
 });

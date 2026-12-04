@@ -8,6 +8,7 @@ import { guestReviewSummary, isCabinPrototypeEnabled, type CabinEntry } from '@/
 import { previewCabins, checkedCabin } from '@/lib/cabin-directory';
 import styles from '../10062/cabin.module.css';
 import { CabinFacts } from '@/components/cabins/cabin-facts';
+import { isNotApplicable, cabinCategoryLabel } from '@/lib/cabin-display';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,9 @@ export default async function CabinShellPage({params}: {params: Promise<{cabinNu
   const checked=checkedCabin(cabinNumber);
   const notes: readonly CabinEntry[] = [];
   const summary = guestReviewSummary(notes);
-  const facts = [['MSC category',cabin.code+' / '+cabin.category],['Balcony',cabin.balcony],['Obstructed view',checked?.obstructedDetails || cabin.obstructed],['Connecting cabin',checked?.connectingDetails || cabin.connecting],['Accessible cabin',checked?.accessibleDetails || cabin.accessible],['Bathroom',cabin.bathroom],['Whirlpool',checked?.whirlpoolDetails || cabin.whirlpool]];
+  const hasBedSetup = !isNotApplicable(cabin.beds);
+  const hasBedPosition = !!checked?.mainBedPosition && checked.mainBedPosition !== 'Unknown' && !isNotApplicable(checked.mainBedPosition);
+  const facts = [['MSC category',cabinCategoryLabel(cabin.code,cabin.category)],['Balcony',cabin.balcony],['Obstructed view',checked?.obstructedDetails || cabin.obstructed],['Connecting cabin',checked?.connectingDetails || cabin.connecting],['Accessible cabin',checked?.accessibleDetails || cabin.accessible],['Bathroom',cabin.bathroom],['Whirlpool',checked?.whirlpoolDetails || cabin.whirlpool]];
   return (
     <main className={styles.page} id="cabin-content">
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
@@ -34,12 +37,12 @@ export default async function CabinShellPage({params}: {params: Promise<{cabinNu
       <header className={styles.hero}>
         <div>
           <h1 className="font-headline">Cabin {cabin.number}</h1>
-          <p className={styles.lede}>{cabin.type} cabin on {checked?.ship || 'MSC Meraviglia'}</p>
-          {checked?.label && <p className={styles.source}>Cabin label: {checked.label}</p>}
+          <p className={styles.lede}>{isNotApplicable(cabin.type) ? 'Cabin' : `${cabin.type} cabin`} on {checked?.ship || 'MSC Meraviglia'}</p>
+          {checked?.label && !isNotApplicable(checked.label) && <p className={styles.source}>Cabin label: {checked.label}</p>}
           <a href="#guest-reviews" className={styles.reviewLink}>{summary.count} guest reviews</a>
         </div>
         <dl className={styles.snapshot} aria-label="At a glance, supplied information">
-          <div><dt>Cabin type</dt><dd>{cabin.type}</dd></div>
+          {!isNotApplicable(cabin.type) && <div><dt>Cabin type</dt><dd>{cabin.type}</dd></div>}
           <div><dt>Deck</dt><dd>{cabin.deck}</dd></div>
           <div><dt>Recorded capacity</dt><dd>{cabin.capacity} {cabin.capacity==='1'?'person':'people'}</dd></div>
         </dl>
@@ -54,19 +57,19 @@ export default async function CabinShellPage({params}: {params: Promise<{cabinNu
       </section>
       <CabinGuestReviews entries={notes} />
       <div className={styles.supporting}>
-        <details><summary>Configuration notes</summary><p className={styles.label}>Supplied cabin notes, not a guest review</p><p className="whitespace-pre-wrap break-words">{checked?.configurationNotes || 'No configuration notes supplied.'}</p></details>
-        {checked?.advice && <details><summary>Cruise Aboard Advice</summary><p className={styles.label}>Cruise Aboard note, not a guest review; supplied information remains unverified.</p><p>{checked.advice}</p></details>}
-        <details><summary>Sleeping arrangements</summary>
+        {!isNotApplicable(checked?.configurationNotes) && <details><summary>Configuration notes</summary><p className={styles.label}>Supplied cabin notes, not a guest review</p><p className="whitespace-pre-wrap break-words">{checked?.configurationNotes || 'No configuration notes supplied.'}</p></details>}
+        {checked?.advice && !isNotApplicable(checked.advice) && <details><summary>Cruise Aboard Advice</summary><p className={styles.label}>Cruise Aboard note, not a guest review; supplied information remains unverified.</p><p>{checked.advice}</p></details>}
+        {(hasBedSetup || hasBedPosition) && <details><summary>Sleeping arrangements</summary>
 
-          <p>Recorded bed setup: {cabin.beds}.</p>
-          {checked?.mainBedPosition && checked.mainBedPosition !== 'Unknown' && <p>Main bed position: {checked.mainBedPosition}</p>}
+          {hasBedSetup && <p>Recorded bed setup: {cabin.beds}.</p>}
+          {hasBedPosition && <p>Main bed position: {checked?.mainBedPosition}</p>}
           <p className={styles.label}>Charlie’s supplied configuration note, not a guest review</p>
           <p className={styles.caution}>The exact arrangement still needs confirmation. No age guidance is being presented as verified policy.</p>
-        </details>
+        </details>}
         <details><summary>Location &amp; unknowns</summary>
           <p>Not yet confirmed. Missing information doesn’t mean “no”.</p>
           <dl className={styles.unknownList}>
-            {checked && <div><dt>Main bed position</dt><dd>{checked.mainBedPosition ?? 'Unknown'}</dd></div>}
+            {checked && !isNotApplicable(checked.mainBedPosition) && <div><dt>Main bed position</dt><dd>{checked.mainBedPosition ?? 'Unknown'}</dd></div>}
             {['What’s directly above', 'What’s directly below', 'Distance to lifts and stairs'].map(label => <div key={label}><dt>{label}</dt><dd>Unknown</dd></div>)}
           </dl>
         </details>
