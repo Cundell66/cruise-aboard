@@ -13,6 +13,8 @@ function load(relative) {
   const ts = require('typescript');
   const mod = new Module(file, module); mod.filename = file; mod.paths = Module._nodeModulePaths(path.dirname(file));
   mod.require = function(name) {
+    // Installed Lucide exposes a CommonJS .js under type:module; load its real ESM entry on Node 26.
+    if (name === 'lucide-react') return require(path.join(root, 'node_modules/lucide-react/dist/esm/lucide-react.js'));
     if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => key === '__esModule' ? false : String(key) });
     if (name.startsWith('@/')) {
       const target = 'src/' + name.slice(2);
@@ -55,7 +57,8 @@ test('completed demo includes two credited illustrative photos, not exact-cabin 
     assert.ok(html.includes(photo.licenceUrl));
     assert.match(photo.caption, /[Ii]llustrative/);
   }
-  assert.equal((html.match(/<img /g) || []).length, 3);
+  assert.equal((html.match(/<img /g) || []).length, 4, 'Two mosaic photos plus the same two in the expandable full gallery');
+  assert.equal(new Set([...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map(match => match[1])).size, 2, 'Never invent extra photo material');
   assert.doesNotMatch(html, /Photos pending|aggregateRating|verified guest/);
   delete process.env.VERCEL_ENV;
 });
