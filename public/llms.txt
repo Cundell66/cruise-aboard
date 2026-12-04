@@ -1,0 +1,34 @@
+# Cruise Aboard
+
+> Cruise Aboard is a UK cruise travel agency run by Charlie, specialising in MSC cruises from Southampton, with personal advice and help before and after booking.
+
+Base URL: https://www.cruiseaboard.co.uk/
+
+Cruise Aboard is a travel agency, not MSC Cruises itself. Charlie helps customers compare sailings, cabin options and extras, and request a personalised cruise quote.
+
+Prices, cabin availability and offers can change. Published articles are guidance, not a live quote. Check the current page, the booking terms and the details supplied for the customer's own sailing before making a booking decision.
+
+## About and booking
+
+- [Cruise Aboard](https://www.cruiseaboard.co.uk/): Overview of Charlie's cruise booking service and links to current public information.
+- [Meet Charlie](https://www.cruiseaboard.co.uk/about/): Who runs Cruise Aboard and how the personal booking service works.
+- [Request a cruise quote](https://quote.cruiseaboard.co.uk/): Customer enquiry form for a personalised quote; submitting an enquiry is not a confirmed booking.
+- [Contact Charlie](https://www.cruiseaboard.co.uk/contact/): Published WhatsApp, Messenger and email contact options.
+
+## Published MSC guides
+
+- [Cruise articles](https://www.cruiseaboard.co.uk/articles/): Index of Cruise Aboard's published cruise guides.
+- [MSC Wi-Fi packages: what do you need and is it worth paying?](https://www.cruiseaboard.co.uk/articles/msc-wifi-packages-guide/): Browse and Browse & Stream, device rules, the MSC for Me app, and when a paid internet package may not be needed.
+- [MSC Drinks Packages from Southampton: Is Premium Extra Worth It?](https://www.cruiseaboard.co.uk/articles/msc-drinks-package-southampton/): Charlie's comparison of Premium Extra with paying for drinks individually, including his MSC Virtuosa experience.
+
+## Ship pages
+
+- [MSC Virtuosa](https://www.cruiseaboard.co.uk/ships/msc-virtuosa/): Cruise Aboard's public MSC Virtuosa page.
+- [MSC Meraviglia](https://www.cruiseaboard.co.uk/ships/msc-meraviglia/): Cruise Aboard's public MSC Meraviglia page.
+- [MSC Preziosa](https://www.cruiseaboard.co.uk/ships/msc-preziosa/): Cruise Aboard's public MSC Preziosa page.
+
+## Optional
+
+- [Newsletter](https://www.cruiseaboard.co.uk/newsletter/): Sign up for Cruise Aboard's cruise tips and offers.
+- [Booking terms](https://www.cruiseaboard.co.uk/terms/): Published booking conditions and agency information.
+- [Privacy policy](https://www.cruiseaboard.co.uk/privacy/): How Cruise Aboard handles personal information.
