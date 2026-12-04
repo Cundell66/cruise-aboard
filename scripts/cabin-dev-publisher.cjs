@@ -39,8 +39,9 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
    await guard();
    const snapshot=JSON.parse(await fs.readFile(path.join(root,FILE),'utf8'));
    const keys=(value,allowed)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===allowed.sort().join(',');
-   const CABIN_KEYS=['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
-   if(!keys(snapshot,['version','generatedAt','sourceVerification','cabins'])||snapshot.version!==2||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
+   const {PUBLIC_FIELDS,V2_PUBLIC_FIELDS}=require('./cabin-preview.cjs');
+   const CABIN_KEYS=snapshot.version===3 ? [...PUBLIC_FIELDS] : [...V2_PUBLIC_FIELDS];
+   if(!keys(snapshot,['version','generatedAt','sourceVerification','cabins'])||![2,3].includes(snapshot.version)||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
    const age=Date.now()-Date.parse(snapshot.generatedAt);if(!Number.isFinite(age)||age < -60000||age>3600000||new Date(snapshot.generatedAt).toISOString()!==snapshot.generatedAt)fail();
    if(!Array.isArray(snapshot.cabins)||snapshot.cabins.length<1||snapshot.cabins.length>50)fail();
    const seen=new Set();
@@ -50,6 +51,7 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
     if(seen.has(c.number))fail();seen.add(c.number);
     if(!Number.isInteger(c.deck)||c.deck<1||c.deck>19||!Number.isInteger(c.occupancy)||c.occupancy<1||c.occupancy>8)fail();
     for(const k of ['type','categoryCode','categoryName','balcony','bathroom','bedSetup','mainBedPosition','advice'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
+    if(snapshot.version===3)for(const k of ['label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
     for(const k of ['obstructed','connecting','accessible','whirlpool'])if(![true,false,null].includes(c[k]))fail();
     if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition))fail();
    }

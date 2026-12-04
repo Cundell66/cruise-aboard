@@ -66,6 +66,14 @@ test('deployment errors and pending/wrong-SHA previews never claim readiness',as
  for(const options of [{pending:true},{wrongDeployment:true},{apiError:true}]){const f=await fixture(options);try{assert.equal((await f.publish()).status,'queued');}finally{await f.cleanup();}}
 });
 test('rejects mismatched push URL before any write',async()=>{const f=await fixture({pushRemote:true});try{await assert.rejects(f.publish());assert.equal(f.calls.filter(c=>c.args.includes('add')).length,0);}finally{await f.cleanup();}});
+test('strict publisher accepts v3 mapped text but rejects missing, private or mistyped additions',async()=>{
+ const v3=()=>({...snapshot(),version:3,cabins:[{...snapshot().cabins[0],label:'Source label',configurationNotes:'Original configuration',connectingDetails:'Unknown',obstructedDetails:'No',accessibleDetails:'No',whirlpoolDetails:'No'}]});
+ const valid=await fixture({snapshot:v3()});try{assert.equal((await valid.publish()).status,'ready');}finally{await valid.cleanup();}
+ for(const edit of [{configurationNotes:undefined},{label:{}},{connectingDetails:'Yes\u0001'},{configurationNotes:'x'.repeat(4001)},{private:'PRIVATE_SENTINEL'}]){
+  const s=v3();s.cabins[0]={...s.cabins[0],...edit};const f=await fixture({snapshot:s});
+  try{await assert.rejects(f.publish(),/Dev publication refused/);assert.equal(f.calls.filter(c=>c.args.includes('add')).length,0);}finally{await f.cleanup();}
+ }
+});
 test('publisher is local-only unless explicitly enabled',async()=>{
  const {createPublisher}=require('../scripts/cabin-dev-publisher.cjs');
  const publish=createPublisher({env:{},run:async()=>{throw Error('must not execute');}});

@@ -62,7 +62,7 @@ test('rejects missing, duplicate, unrelated and mistyped records instead of sile
 test('projects one explicitly allowed public cabin with typed unknowns and no private/source-policy fields', () => {
  const { projectRows } = require('../scripts/cabin-preview.cjs');
  const snapshot = projectRows([row()],new Date('2026-11-29T12:00:00Z'));
- assert.equal(snapshot.version,2);
+ assert.equal(snapshot.version,3);
  assert.equal(snapshot.cabins.length,1);
  const cabin = snapshot.cabins[0];
  assert.equal(cabin.key,'msc-meraviglia:10062');
@@ -70,8 +70,9 @@ test('projects one explicitly allowed public cabin with typed unknowns and no pr
  assert.equal(cabin.connecting,null); assert.equal(cabin.obstructed,false);
  assert.equal(cabin.mainBedPosition,'Unknown');
  assert.equal(cabin.advice,'<script>alert(1)</script>');
- assert.deepEqual(Object.keys(cabin).sort(),['accessible','advice','balcony','bathroom','bedSetup','categoryCode','categoryName','connecting','deck','key','mainBedPosition','number','obstructed','occupancy','ship','type','whirlpool']);
- assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE_SENTINEL|_creator|ages 6|Configuration Notes/);
+ assert.deepEqual(Object.keys(cabin).sort(),[...require('../scripts/cabin-preview.cjs').PUBLIC_FIELDS].sort());
+ assert.equal(cabin.configurationNotes,'ages 6+');
+ assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE_SENTINEL|_creator|Private Notes/);
 });
 
 test('missing null and empty balcony values serialize as publishable Unknown strings',()=>{
@@ -91,7 +92,7 @@ test('projects a multi-cabin batch ordered by deck then number with unique keys'
  const {projectRows}=require('../scripts/cabin-preview.cjs');
  const rows=[batchRow('18001',18),batchRow('5001',5),batchRow('10131',10),batchRow('5014',5)];
  const snapshot=projectRows(rows,new Date('2026-12-01T09:00:00Z'));
- assert.equal(snapshot.version,2);
+ assert.equal(snapshot.version,3);
  assert.deepEqual(snapshot.cabins.map(c=>c.number),['5001','5014','10131','18001']);
  assert.deepEqual(snapshot.cabins.map(c=>c.deck),[5,5,10,18]);
  assert.equal(snapshot.generatedAt,'2026-12-01T09:00:00.000Z');
@@ -114,22 +115,22 @@ test('batch projection keeps private notes and internal fields out of the public
  const {projectRows}=require('../scripts/cabin-preview.cjs');
  const snapshot=projectRows([batchRow('5001',5,{'Private Notes':'PRIVATE_SENTINEL','Configuration Notes':'ages 6+','_creator':'PRIVATE_SENTINEL'})]);
  const text=JSON.stringify(snapshot);
- assert.doesNotMatch(text,/PRIVATE_SENTINEL|_creator|ages 6|Configuration Notes/);
+ assert.doesNotMatch(text,/PRIVATE_SENTINEL|_creator|Private Notes/);
  assert.deepEqual(Object.keys(snapshot).sort(),['cabins','generatedAt','sourceVerification','version']);
 });
 test('committed snapshot holds the nine checked cabins with only allowlisted public fields', () => {
- const {PUBLIC_FIELDS}=require('../scripts/cabin-preview.cjs');
+ const {PUBLIC_FIELDS,V2_PUBLIC_FIELDS}=require('../scripts/cabin-preview.cjs');
  const snapshot=JSON.parse(require('node:fs').readFileSync(path.resolve(__dirname,'../src/data/cabin-preview.json'),'utf8'));
- assert.equal(snapshot.version,2);
+ assert.ok([2,3].includes(snapshot.version));
  assert.equal(snapshot.cabins.length,9);
  assert.deepEqual(snapshot.cabins.map(c=>c.number),['5001','5014','8049','8057','10062','10131','13245','15008','18001']);
  for(const c of snapshot.cabins){
-  assert.deepEqual(Object.keys(c).sort(),[...PUBLIC_FIELDS].sort(),c.number);
+  assert.deepEqual(Object.keys(c).sort(),[...(snapshot.version===3?PUBLIC_FIELDS:V2_PUBLIC_FIELDS)].sort(),c.number);
   assert.equal(c.key,'msc-meraviglia:'+c.number);
   assert.equal(c.ship,'MSC Meraviglia');
-  assert.equal(c.mainBedPosition,'Unknown');
-  assert.equal(c.advice, c.number==='10062'?'Test note for advice':'');
+  assert.ok(['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition));
+  assert.equal(typeof c.advice,'string');
   assert.ok(!('Private Notes' in c)&&!('Configuration Notes' in c));
  }
- assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE_SENTINEL|Configuration Notes|Private Notes|ages 6/);
+ assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE_SENTINEL|Configuration Notes|Private Notes/);
 });

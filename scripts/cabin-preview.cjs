@@ -2,8 +2,10 @@
 const RECORD_KEY = /^msc-meraviglia:(\d{4,5})$/;
 const SHIP = 'MSC Meraviglia';
 const STATUS = 'Draft';
-const PUBLIC_FIELDS = ['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
+const V2_PUBLIC_FIELDS = ['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
+const PUBLIC_FIELDS = [...V2_PUBLIC_FIELDS,'label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'];
 const MAX_CABINS = 50;
+const IDENTITY_ERROR = 'Invalid cabin data: identity mismatch. Ship and Cabin Number must match the saved Record Key; routes are not retargeted.';
 
 function projectRow(r) {
  const invalid = () => { throw new Error('Invalid cabin data'); };
@@ -11,9 +13,9 @@ function projectRow(r) {
  const key = r['Record Key'];
  const match = typeof key === 'string' ? RECORD_KEY.exec(key) : null;
  if (!match) invalid();
- if (r.Ship !== SHIP) invalid();
+ if (r.Ship !== SHIP) throw new Error(IDENTITY_ERROR);
  const number = String(r['Cabin Number'] == null ? '' : r['Cabin Number']);
- if (number !== match[1]) invalid();
+ if (number !== match[1]) throw new Error(IDENTITY_ERROR);
  if (r['Publication Status'] !== STATUS) invalid();
  for (const [field, max] of [['Deck',19],['Overall Occupancy',8]]) {
   const v = r[field];
@@ -24,6 +26,13 @@ function projectRow(r) {
   if (typeof r[field] !== 'string' || r[field].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(r[field])) invalid();
  }
  if (!['Unknown','By balcony','By bathroom','',null,undefined].includes(r['Main Bed Position'])) invalid();
+ const text = name => {
+  const v = r[name];
+  if (v == null || v === '') return '';
+  if (typeof v !== 'string' || v.length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)) invalid();
+  return v;
+ };
+ const detail = name => typeof r[name] === 'boolean' ? (r[name] ? 'Yes' : 'No') : text(name) || 'Unknown';
  const tri = name => {
   const value = r[name];
   if (value === true || value === false) return value;
@@ -35,6 +44,9 @@ function projectRow(r) {
  };
  return {
   key, ship: SHIP, number,
+  label: text('Cabin Label'), configurationNotes: text('Configuration Notes'),
+  obstructedDetails: detail('Obstructed View?'), connectingDetails: detail('Connecting Cabin'),
+  accessibleDetails: detail('Accessible Cabin'), whirlpoolDetails: detail('Whirlpool?'),
   deck: Number(r.Deck), occupancy: Number(r['Overall Occupancy']),
   type: r['Cabin Type'], categoryCode: r['MSC Category Code'], categoryName: r['MSC Category Name'],
   balcony: r['Balcony Type'] || 'Unknown',
@@ -52,7 +64,7 @@ function projectRows(rows, now = new Date()) {
  if (new Set(cabins.map(c => c.key)).size !== cabins.length) invalid();
  if (new Set(cabins.map(c => c.number)).size !== cabins.length) invalid();
  cabins.sort((a, b) => a.deck - b.deck || (a.number < b.number ? -1 : a.number > b.number ? 1 : 0));
- return { version: 2, generatedAt: now.toISOString(), sourceVerification: 'Supplied CSV - not independently verified', cabins };
+ return { version: 3, generatedAt: now.toISOString(), sourceVerification: 'Supplied CSV - not independently verified', cabins };
 }
 
 const fs = require('node:fs/promises');
@@ -91,7 +103,7 @@ async function refreshSnapshot({token=process.env.SEATABLE_API_TOKEN,fetchImpl=f
   await fs.writeFile(temporary,JSON.stringify(snapshot,null,2)+'\n',{flag:'wx',mode:0o600});
   await fs.rename(temporary,file); temporary=null;
   return {generatedAt:snapshot.generatedAt,changed,count:snapshot.cabins.length};
- } catch {throw new Error('Refresh failed. Check secure configuration and cabin data; last good snapshot retained.');}
+ } catch(error) {throw new Error(error?.message === IDENTITY_ERROR ? IDENTITY_ERROR + ' Last good snapshot retained.' : 'Refresh failed. Check secure configuration and cabin data; last good snapshot retained.');}
  finally {if(temporary) await fs.rm(temporary,{force:true}).catch(()=>{});}
 }
-module.exports = { projectRow, projectRows, refreshSnapshot, changedRecords, PUBLIC_FIELDS, SNAPSHOT_PATH };
+module.exports = { projectRow, projectRows, refreshSnapshot, changedRecords, PUBLIC_FIELDS, V2_PUBLIC_FIELDS, SNAPSHOT_PATH };

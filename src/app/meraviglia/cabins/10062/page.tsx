@@ -7,7 +7,8 @@ import { CabinGuestReviews } from '@/components/cabins/cabin-guest-reviews';
 import { guestReviewSummary, isCabinPrototypeEnabled, type CabinEntry } from '@/lib/cabin-reviews';
 import preview from '../../../../data/cabin-preview.json';
 import styles from './cabin.module.css';
-type PreviewCabin = { key: string; ship: string; number: string; deck: number; occupancy: number; type: string; categoryCode: string; categoryName: string; balcony: string; obstructed: boolean | null; connecting: boolean | null; accessible: boolean | null; whirlpool: boolean | null; bathroom: string; bedSetup: string; mainBedPosition: string; advice: string };
+import type { CheckedCabin as PreviewCabin } from '@/lib/cabin-directory';
+import { CabinFacts } from '@/components/cabins/cabin-facts';
 const supplied: PreviewCabin = { key: 'msc-meraviglia:10062', ship: 'MSC Meraviglia', number: '10062', deck: 10, occupancy: 4, type: 'Balcony', categoryCode: 'BR1', categoryName: 'Deluxe Balcony', balcony: 'Glass', obstructed: false, connecting: false, accessible: false, whirlpool: false, bathroom: 'Shower', bedSetup: 'bunk bed or convertible sofa bunks', mainBedPosition: 'Unknown', advice: '' };
 const snapshot = preview as unknown as { cabins?: PreviewCabin[]; generatedAt?: string } | null;
 const cabin = snapshot?.cabins?.find(entry => entry.number === '10062') ?? supplied;
@@ -22,16 +23,12 @@ export const metadata: Metadata = {
 };
 
 // One supplied row only. This is not an import or independently verified ship data.
-const notes: readonly CabinEntry[] = [{
-  id: 'charlie-supplied-sleeping-note', kind: 'admin-note', approved: true,
-  demonstration: false,
-  text: 'Bunk bed or sofa that converts to bunks for the third and fourth beds.',
-}];
+const notes: readonly CabinEntry[] = [];
 const facts = [
   ['MSC category', `${cabin.categoryCode} / ${cabin.categoryName}`],
-  ['Balcony', cabin.balcony || 'Unknown'], ['Obstructed view', yesNo(cabin.obstructed)],
-  ['Connecting cabin', yesNo(cabin.connecting)], ['Accessible cabin', yesNo(cabin.accessible)],
-  ['Bathroom', cabin.bathroom], ['Whirlpool', yesNo(cabin.whirlpool)],
+  ['Balcony', cabin.balcony || 'Unknown'], ['Obstructed view', cabin.obstructedDetails || yesNo(cabin.obstructed)],
+  ['Connecting cabin', cabin.connectingDetails || yesNo(cabin.connecting)], ['Accessible cabin', cabin.accessibleDetails || yesNo(cabin.accessible)],
+  ['Bathroom', cabin.bathroom], ['Whirlpool', cabin.whirlpoolDetails || yesNo(cabin.whirlpool)],
 ];
 
 export default function Cabin10062Page() {
@@ -45,7 +42,8 @@ export default function Cabin10062Page() {
       <header className={styles.hero}>
         <div>
           <h1 className="font-headline">Cabin 10062</h1>
-          <p className={styles.lede}>{cabin.type} cabin on MSC Meraviglia</p>
+          <p className={styles.lede}>{cabin.type} cabin on {cabin.ship}</p>
+          {cabin.label && <p className={styles.source}>Cabin label: {cabin.label}</p>}
           <a href="#guest-reviews" className={styles.reviewLink}>{summary.count} guest reviews</a>
         </div>
         <dl className={styles.snapshot} aria-label="At a glance, supplied information">
@@ -60,17 +58,17 @@ export default function Cabin10062Page() {
         <div className={styles.sectionHeading}>
           <h2 id="information-title" className="font-headline">Cabin information</h2>
         </div>
-        <dl className={styles.facts}>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <CabinFacts facts={facts} />
       </section>
       <CabinGuestReviews entries={notes} />
       <div className={styles.supporting}>
+        <details><summary>Configuration notes</summary><p className={styles.label}>Supplied cabin notes, not a guest review</p><p className="whitespace-pre-wrap break-words">{cabin.configurationNotes || 'No configuration notes supplied.'}</p></details>
         {cabin.advice && <details><summary>Cruise Aboard Advice</summary><p className={styles.label}>Cruise Aboard note, not a guest review; supplied information remains unverified.</p><p>{cabin.advice}</p></details>}
         <details><summary>Sleeping arrangements</summary>
 
           <p>Recorded bed setup: {cabin.bedSetup}.</p>
           {cabin.mainBedPosition !== 'Unknown' && <p>Main bed position: {cabin.mainBedPosition}</p>}
-          <p className={styles.label}>Charlie’s supplied configuration note, not a guest review</p>
-          <p>{notes[0].text}</p>
+          <p className={styles.label}>Supplied bed setup, not a guest review</p>
           <p className={styles.caution}>The exact arrangement still needs confirmation. No age guidance is being presented as verified policy.</p>
         </details>
         <details><summary>Location &amp; unknowns</summary>

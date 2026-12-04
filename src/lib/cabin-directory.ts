@@ -1,7 +1,7 @@
 import sample from '../data/cabin-directory.json';
 import preview from '../data/cabin-preview.json';
 export type SampleCabin = Readonly<(typeof sample)[number]>;
-export type CheckedCabin = { key: string; ship?: string; number: string; deck: number; occupancy: number; type: string; categoryCode: string; categoryName: string; balcony: string; obstructed: boolean | null; connecting: boolean | null; accessible: boolean | null; whirlpool: boolean | null; bathroom: string; bedSetup: string; mainBedPosition?: string; advice?: string };
+export type CheckedCabin = { label?: string; configurationNotes?: string; obstructedDetails?: string; connectingDetails?: string; accessibleDetails?: string; whirlpoolDetails?: string; key: string; ship?: string; number: string; deck: number; occupancy: number; type: string; categoryCode: string; categoryName: string; balcony: string; obstructed: boolean | null; connecting: boolean | null; accessible: boolean | null; whirlpool: boolean | null; bathroom: string; bedSetup: string; mainBedPosition?: string; advice?: string };
 export const demoCabin: SampleCabin = {number:'10064',type:'Balcony',deck:'10',capacity:'4',code:'Unknown',category:'Demo — fictional details',balcony:'Glass-fronted',obstructed:'No',connecting:'No',accessible:'No',bathroom:'Shower',whirlpool:'Unknown',beds:'Double/twin bed + double sofa bed'};
 export const cabins: readonly SampleCabin[] = sample;
 const tri = (value: boolean | null) => value === true ? 'Yes' : value === false ? 'No' : 'Unknown';
@@ -24,7 +24,7 @@ export function applyCabinPreview(records: readonly SampleCabin[], checked?: Che
   return applyCabinPreviews(records, checked ? [checked] : null);
 }
 const snapshot = preview as unknown as { version?: number; cabins?: readonly CheckedCabin[] } | null;
-export const checkedCabins: readonly CheckedCabin[] = snapshot?.version === 2 && Array.isArray(snapshot.cabins) ? snapshot.cabins : [];
+export const checkedCabins: readonly CheckedCabin[] = [2,3].includes(snapshot?.version ?? 0) && Array.isArray(snapshot?.cabins) ? snapshot.cabins : [];
 export function checkedCabin(number: string): CheckedCabin | null {
   return checkedCabins.find(cabin => cabin.number === number) ?? null;
 }

@@ -35,6 +35,21 @@ function load(relative) {
   mod._compile(compiled.outputText, filename);
   return mod.exports;
 }
+test('original label, full predicates and configuration edits render on both real page templates as escaped text', async () => {
+ lucide=await import('lucide-react'); process.env.VERCEL_ENV='preview';
+ const {projectRows}=require('../scripts/cabin-preview.cjs');
+ const row=()=>({'Publication Status':'Draft',Ship:'MSC Meraviglia',Deck:'13','Overall Occupancy':'4','Cabin Type':'Balcony','MSC Category Code':'BR2','MSC Category Name':'Deluxe Balcony','Balcony Type':'Glass','Bathroom Type':'Shower','Cabin Label':'Original supplied label','Configuration Notes':'<script>CONFIG</script>\nThird berth only','Connecting Cabin':'Yes with Cabin 13247','Obstructed View?':'No — checked from plan','Accessible Cabin':'No (standard doorway)','Whirlpool?':'Unknown','Bed Setup':'Edited bed setup','Private Notes':'PRIVATE_SENTINEL'});
+ for(const number of ['10062','13245']) {
+  previewFixture=projectRows([{...row(),'Record Key':'msc-meraviglia:'+number,'Cabin Number':number,'Main Bed Position':'By balcony'}]);
+  try {
+   const Page=load(number==='10062'?'src/app/meraviglia/cabins/10062/page.tsx':'src/app/meraviglia/cabins/[cabinNumber]/page.tsx').default;
+   const html=require('react-dom/server').renderToStaticMarkup(number==='10062'?React.createElement(Page):await Page({params:Promise.resolve({cabinNumber:number})}));
+   for(const text of ['Original supplied label','Yes with Cabin 13247','No — checked from plan','No (standard doorway)','Edited bed setup','&lt;script&gt;CONFIG&lt;/script&gt;','Third berth only','0 guest reviews'])assert.ok(html.includes(text),number+': '+text);
+   assert.doesNotMatch(html,/<script>CONFIG|PRIVATE_SENTINEL|Bunk bed or sofa that converts|Bed or sofa by the balcony|href="[^"]*13247/);
+  } finally {previewFixture=undefined;}
+ }
+ delete process.env.VERCEL_ENV;
+});
 test('snapshot facts and plain-text advice render without changing genuine reviews or leaking HTML', async () => {
  lucide=await import('lucide-react'); process.env.CABIN_PROTOTYPE='1'; delete process.env.VERCEL_ENV;
  previewFixture={version:2,generatedAt:'2026-11-29T12:00:00Z',cabins:[{key:'msc-meraviglia:10062',ship:'MSC Meraviglia',number:'10062',deck:11,occupancy:3,type:'Balcony',categoryCode:'TEST',categoryName:'Synthetic',balcony:'Glass',obstructed:null,connecting:null,accessible:false,whirlpool:false,bathroom:'Shower',bedSetup:'Synthetic bunks',mainBedPosition:'By balcony',advice:'<script>EVIL</script>'}]};
@@ -51,7 +66,7 @@ test('private cabin route renders sourced facts separately from zero guest revie
   const { renderToStaticMarkup } = require('react-dom/server');
   const html = renderToStaticMarkup(React.createElement(page.default));
   for (const text of ['Private prototype', 'Cabin 10062', 'MSC Meraviglia', 'Cabin information', 'Supplied by Charlie', 'not independently verified', 'Guest reviews', 'No guest reviews yet', '0 guest reviews', 'No cabin photos or videos supplied', 'Not yet confirmed', 'Shower', 'BR1']) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /<form|type="submit"|aggregateRating|0 out of 5|ages 6|6\+/);
+  assert.doesNotMatch(html, /<form|type="submit"|aggregateRating|0 out of 5/);
 });
 
 test('approved exact-cabin photos render a credited hero; all other photos leave no placeholder', () => {
