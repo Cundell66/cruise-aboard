@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-04T17:47:42.027Z",
+  "generatedAt": "2026-12-04T19:35:19.189Z",
   "sourceVerification": "Supplied CSV - not independently verified",
   "cabins": [
     {
@@ -18,7 +18,7 @@
       "type": "Ocean View",
       "categoryCode": "OR1",
       "categoryName": "Deluxe Ocean View",
-      "balcony": "Unknown",
+      "balcony": "N/A",
       "obstructed": false,
       "connecting": false,
       "accessible": false,
@@ -43,7 +43,7 @@
       "type": "Interior",
       "categoryCode": "IS",
       "categoryName": "Studio Interior",
-      "balcony": "Unknown",
+      "balcony": "N/A",
       "obstructed": false,
       "connecting": false,
       "accessible": false,
@@ -68,7 +68,7 @@
       "type": "Interior",
       "categoryCode": "IR1",
       "categoryName": "Deluxe Interior",
-      "balcony": "Unknown",
+      "balcony": "N/A",
       "obstructed": false,
       "connecting": false,
       "accessible": true,
@@ -93,7 +93,7 @@
       "type": "Ocean View",
       "categoryCode": "OO",
       "categoryName": "Junior Ocean View with obstructed view",
-      "balcony": "Unknown",
+      "balcony": "N/A",
       "obstructed": true,
       "connecting": false,
       "accessible": false,
