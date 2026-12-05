@@ -60,7 +60,7 @@ test('N/A hides optional labels, icons and disclosures on both real templates wh
    previewFixture=projectRows([{...row(),'Record Key':'msc-meraviglia:'+number,'Cabin Number':number,'Cabin Type':'Interior','Cabin Label':marker,'MSC Category Code':marker,'MSC Category Name':marker,'Balcony Type':marker,'Obstructed View?':marker,'Connecting Cabin':marker,'Accessible Cabin':marker,'Bathroom Type':'Unknown','Whirlpool?':'No','Bed Setup':marker,'Main Bed Position':marker,'Configuration Notes':marker,'Cruise Aboard Advice':marker}]);
    const Page=load(number==='10062'?'src/app/meraviglia/cabins/10062/page.tsx':'src/app/meraviglia/cabins/[cabinNumber]/page.tsx').default;
    const html=require('react-dom/server').renderToStaticMarkup(number==='10062'?React.createElement(Page):await Page({params:Promise.resolve({cabinNumber:number})}));
-   assert.doesNotMatch(html,/N\/A|n\/a|Cabin label:|>MSC category|>Balcony|>Obstructed view|>Connecting cabin|>Accessible cabin|>Main bed position|<summary>Configuration notes|<summary>Sleeping arrangements|<summary>Cruise Aboard Advice/);
+   assert.doesNotMatch(html,/N\/A|n\/a|Cabin label:|>MSC category|>Balcony|>Obstructed view|>Connecting cabin|>Accessible cabin|>Main bed position|<summary>Configuration notes|<summary>Sleeping arrangements|id="sleeping"|<summary>Cruise Aboard Advice/);
    assert.match(html,/>Bathroom/);assert.match(html,/>Unknown</);assert.match(html,/>Whirlpool/);assert.match(html,/>No</);
   }
  } finally {previewFixture=undefined; if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;}
@@ -102,17 +102,18 @@ test('approved exact-cabin photos render a credited hero; all other photos leave
   assert.match(html, /width="1200"/); assert.match(html, /height="675"/);
 });
 
-test('compact record keeps supporting notes and demo collapsed while preserving facts', async () => {
+test('accepted property layout surfaces sleeping but keeps supporting notes and sources collapsed', async () => {
   lucide = await import('lucide-react');
   process.env.CABIN_PROTOTYPE = '1';
   const { renderToStaticMarkup } = require('react-dom/server');
   const page = load('src/app/meraviglia/cabins/10062/page.tsx');
   const html = renderToStaticMarkup(React.createElement(page.default));
-  assert.match(html, /<details[^>]*><summary[^>]*>Sleeping arrangements/);
+  assert.match(html, /id="sleeping"[^>]*aria-labelledby="sleeping-title"/);
+  assert.match(html, /Supplied sleeping configuration/);
   assert.match(html, /<details[^>]*><summary[^>]*>Location &amp; unknowns/);
-  assert.match(html, /<details[^>]*><summary[^>]*>Design preview/);
+  assert.match(html, /<details id="sources"[^>]*><summary[^>]*>Photos, sources &amp; limitations/);
   assert.doesNotMatch(html, /<details[^>]* open/);
-  assert.doesNotMatch(html, /<figure|<img/);
+  assert.doesNotMatch(html, /<figure|<img|Design preview|Guest contribution layout/);
   for (const fact of ['Glass', 'Shower', 'BR1', 'Whirlpool', 'bunks', 'above', 'below', 'lifts', 'age guidance', 'live availability']) assert.ok(html.includes(fact), fact);
 });
 
