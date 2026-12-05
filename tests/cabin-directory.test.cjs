@@ -54,6 +54,7 @@ test('checked previews apply to every matching cabin without touching supplied r
 });
 test('every checked snapshot cabin renders its own page from the snapshot record',async()=>{
  const {checkedCabins,previewCabins}=load();
+ const {cabinCategoryLabel}=require('../src/lib/cabin-display.ts');
  assert.ok(checkedCabins.length>=9,'the checked snapshot carries the batch');
  process.env.VERCEL_ENV='preview'; delete process.env.CABIN_PROTOTYPE;
  const Page=renderModule('src/app/meraviglia/cabins/[cabinNumber]/page.tsx').default;
@@ -61,7 +62,7 @@ test('every checked snapshot cabin renders its own page from the snapshot record
   const html=require('react-dom/server').renderToStaticMarkup(await Page({params:Promise.resolve({cabinNumber:c.number})}));
   const supplied=previewCabins.find(s=>s.number===c.number);
   assert.ok(html.includes('Cabin '+c.number),c.number);
-  assert.ok(html.includes(c.categoryCode+' / '+c.categoryName.replaceAll('&','&amp;')),c.number+' category');
+  assert.ok(html.includes(cabinCategoryLabel(c.categoryCode,c.categoryName).replaceAll('&','&amp;')),c.number+' category');
   assert.ok(html.includes('<dt>Deck</dt><dd>'+c.deck+'</dd>'),c.number+' deck');
   assert.ok(html.includes('<dt>Main bed position</dt><dd>'+(c.mainBedPosition||'Unknown')+'</dd>'),c.number+' bed');
   assert.ok(html.includes(String(supplied.capacity)+' people')||supplied.capacity==='1'&&html.includes('1 person'),c.number+' capacity');

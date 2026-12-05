@@ -5,6 +5,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '..');
 const runtime = 'C:/Users/conno/AppData/Local/hermes/workspaces/website-skills-install/quality-testing';
@@ -17,6 +18,9 @@ const directory = JSON.parse(await fs.readFile(path.join(root, 'src/data/cabin-d
 const preview = JSON.parse(await fs.readFile(path.join(root, 'src/data/cabin-preview.json'), 'utf8'));
 const checked = new Map((preview.cabins || []).map(cabin => [cabin.number, cabin]));
 assert.equal(directory.length, 20, 'Twenty existing real cabin records');
+assert.equal(preview.version, 3);
+assert.equal(preview.cabins.length, 20, 'All twenty listings now have mapped source data');
+assert.deepEqual([...checked.keys()].sort(), directory.map(c=>c.number).sort(), 'Exact directory/source identity coverage');
 const blank = value => typeof value === 'string' && value.trim().toUpperCase() === 'N/A';
 const visible = value => !blank(value) && value !== undefined && value !== null && value !== '';
 const probe = net.createServer();
@@ -35,7 +39,7 @@ let log = '';
 child.stdout.on('data', data => { log += data; void fs.appendFile(logFile, data); });
 child.stderr.on('data', data => { log += data; void fs.appendFile(logFile, data); });
 console.log(`Owned Next ${mode} PID ${child.pid} on ${base}`);
-const receipt = { mode, productionGuard, port, ownedPID: child.pid, startedAt: new Date().toISOString(), routes: [], states: [], writes: [], blocked: [], errors: [], consoleErrors: [] };
+const receipt = { mode, productionGuard, port, ownedPID: child.pid, startedAt: new Date().toISOString(), snapshotVersion: preview.version, snapshotRecords: preview.cabins.length, snapshotSha256: createHash('sha256').update(await fs.readFile(path.join(root, 'src/data/cabin-preview.json'))).digest('hex'), routes: [], states: [], writes: [], blocked: [], errors: [], consoleErrors: [] };
 let browser;
 let failure;
 const waitPortClosed = () => new Promise(resolve => { const socket = net.connect({ host: '127.0.0.1', port }); socket.on('error', () => resolve(true)); socket.on('connect', () => { socket.destroy(); resolve(false); }); });
@@ -53,6 +57,9 @@ const pages = [
   { number: '5001', label: 'dynamic real route' },
   { number: '5014', label: 'solo capacity' },
   { number: '13245', label: 'connecting partner reference' },
+  { number: '9273', label: 'new source record with unconfirmed category code' },
+  { number: '14034', label: 'new source record with partial obstruction' },
+  { number: '11002', label: 'new source record with connecting partner' },
   { number: '10064', label: 'accepted reference' },
 ];
 try {
@@ -174,6 +181,9 @@ try {
             }
             if (route.number === '10062') assert.ok(features.includes('Balcony') && features.includes('Glass'), 'Real 10062 balcony stays visible');
             if (route.number === '13245') assert.match(features, /Yes with Cabin 13247/, 'Connecting partner retained');
+            if (route.number === '9273') assert.match(features, /MSC category\s+Premium Balcony/, 'Blank code omitted independently, without a leading slash or invented code');
+            if (route.number === '14034') assert.ok(features.includes('Partially') && detail.obstructed === true, 'Partial obstruction wording and typed predicate retained');
+            if (route.number === '11002') assert.match(features, /Yes with Cabin 11001/, 'Newly imported connecting partner retained');
             if (detail && visible(detail.advice)) assert.ok(text.includes(detail.advice), 'Cruise Aboard advice');
             if (detail && visible(detail.configurationNotes)) assert.ok((await page.getByText('Configuration notes', { exact: true }).count()) >= 1);
             if (visible(cabin.beds)) assert.match(text, /Recorded bed setup/);

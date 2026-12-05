@@ -23,7 +23,7 @@ function projectRow(r) {
   if (!['string','number'].includes(typeof v) || !/^\d+$/.test(String(v)) || Number(v) < 1 || Number(v) > max) invalid();
  }
  for (const field of ['Cabin Type','MSC Category Code','MSC Category Name','Balcony Type','Bathroom Type','Bed Setup','Main Bed Position','Cruise Aboard Advice']) {
-  if (r[field] == null && ['Cruise Aboard Advice','Balcony Type','Main Bed Position'].includes(field)) continue;
+  if (r[field] == null && ['Cruise Aboard Advice','Balcony Type','Main Bed Position','MSC Category Code'].includes(field)) continue;
   if (typeof r[field] !== 'string' || r[field].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(r[field])) invalid();
  }
  if (!['Unknown','By balcony','By bathroom','',null,undefined].includes(r['Main Bed Position']) && !isNotApplicable(r['Main Bed Position'])) invalid();
@@ -37,6 +37,7 @@ function projectRow(r) {
  const tri = name => {
   const value = r[name];
   if (value === true || value === false) return value;
+  if (name === 'Obstructed View?' && value === 'Partially') return true;
   if (value == null || value === '' || value === 'Unknown' || isNotApplicable(value)) return null;
   // Supplied text may carry a linked-cabin detail, e.g. "Yes with Cabin 13247".
   if (typeof value === 'string' && /^Yes\b/.test(value)) return true;
@@ -49,7 +50,7 @@ function projectRow(r) {
   obstructedDetails: detail('Obstructed View?'), connectingDetails: detail('Connecting Cabin'),
   accessibleDetails: detail('Accessible Cabin'), whirlpoolDetails: detail('Whirlpool?'),
   deck: Number(r.Deck), occupancy: Number(r['Overall Occupancy']),
-  type: r['Cabin Type'], categoryCode: r['MSC Category Code'], categoryName: r['MSC Category Name'],
+  type: r['Cabin Type'], categoryCode: r['MSC Category Code'] ?? '', categoryName: r['MSC Category Name'],
   balcony: r['Balcony Type'] || 'Unknown',
   obstructed: tri('Obstructed View?'), connecting: tri('Connecting Cabin'),
   accessible: tri('Accessible Cabin'), whirlpool: tri('Whirlpool?'),
@@ -62,6 +63,7 @@ function projectRows(rows, now = new Date()) {
  const invalid = () => { throw new Error('Invalid cabin data'); };
  if (!Array.isArray(rows) || rows.length < 1 || rows.length > MAX_CABINS) invalid();
  const cabins = rows.map(projectRow);
+ require('./cabin-approved-scope.cjs').assertApprovedKeys(cabins.map(c => c.key));
  if (new Set(cabins.map(c => c.key)).size !== cabins.length) invalid();
  if (new Set(cabins.map(c => c.number)).size !== cabins.length) invalid();
  cabins.sort((a, b) => a.deck - b.deck || (a.number < b.number ? -1 : a.number > b.number ? 1 : 0));

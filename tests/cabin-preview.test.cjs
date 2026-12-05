@@ -1,3 +1,4 @@
+const {NUMBERS,completeRows,cabin}=require('./approved20-fixtures.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -33,10 +34,10 @@ test('refresh uses bounded fixed SeaTable GETs and atomically preserves last goo
  const {refreshSnapshot, SNAPSHOT_PATH}=require('../scripts/cabin-preview.cjs');
  assert.match(SNAPSHOT_PATH,/src[\\/]data[\\/]cabin-preview.json$/);
  const dir=await fs.mkdtemp(path.join(process.env.TMPDIR || os.tmpdir(),'cabin-preview-')); const file=path.join(dir,'snapshot.json');
- const calls=[]; const fake=async(url,options)=>{ calls.push({url,options}); return {ok:true,json:async()=>calls.length%2===1?{access_token:'BASE_SECRET',dtable_uuid:'9a105708-a986-409d-98d4-afba03595a01',workspace_id:119147}:{rows:[row()]}}; };
+ const calls=[]; const fake=async(url,options)=>{ calls.push({url,options}); return {ok:true,json:async()=>calls.length%2===1?{access_token:'BASE_SECRET',dtable_uuid:'9a105708-a986-409d-98d4-afba03595a01',workspace_id:119147}:{rows:completeRows(row())}}; };
  try {
   const result=await refreshSnapshot({token:'API_SECRET',fetchImpl:fake,file,now:new Date('2026-11-29T12:00:00Z')});
-  assert.deepEqual(result.changed,['msc-meraviglia:10062']); assert.equal(calls.length,2);
+  assert.deepEqual([...result.changed].sort(),NUMBERS.map(n=>'msc-meraviglia:'+n).sort()); assert.equal(calls.length,2);
   assert.equal(calls[0].url,'https://cloud.seatable.io/api/v2.1/dtable/app-access-token/');
   assert.match(calls[1].url,/api-gateway\/api\/v2\/dtables\/9a105708-a986-409d-98d4-afba03595a01\/rows\/\?table_name=Cabins&convert_keys=true&start=0&limit=1000/);
   for(const c of calls) { assert.equal(c.options.redirect,'error'); assert.ok(c.options.signal); assert.equal(c.options.method,'GET'); }
@@ -57,14 +58,14 @@ test('refresh uses bounded fixed SeaTable GETs and atomically preserves last goo
 });
 test('rejects missing, duplicate, unrelated and mistyped records instead of silently publishing', () => {
  const {projectRows}=require('../scripts/cabin-preview.cjs');
- for(const rows of [[],[row(),row()],[{...row(),'Record Key':'other'}],[{...row(),Ship:'Other'}],[null],{},[{...row(),Deck:'99'}],[{...row(),Deck:'10.5'}],[{...row(),'Overall Occupancy':'0'}],[{...row(),'Connecting Cabin':'maybe'}],[{...row(),'Main Bed Position':{}}],[{...row(),'Cruise Aboard Advice':[]}],[{...row(),'Cabin Type':undefined}]]) assert.throws(()=>projectRows(rows),/Invalid cabin data/);
+ for(const rows of [[],[row(),row()],[{...row(),'Record Key':'other'}],[{...row(),Ship:'Other'}],[null],{},[{...row(),Deck:'99'}],[{...row(),Deck:'10.5'}],[{...row(),'Overall Occupancy':'0'}],[{...row(),'Connecting Cabin':'maybe'}],[{...row(),'Main Bed Position':{}}],[{...row(),'Cruise Aboard Advice':[]}],[{...row(),'Cabin Type':undefined}]]) assert.throws(()=>projectRows(Array.isArray(rows)&&rows.length===1&&rows[0]&&NUMBERS.includes(rows[0]['Cabin Number'])?completeRows(rows[0]):rows),/Invalid cabin data/);
 });
-test('projects one explicitly allowed public cabin with typed unknowns and no private/source-policy fields', () => {
+test('projects the complete approved scope and preserves the target public cabin with typed unknowns and no private/source-policy fields', () => {
  const { projectRows } = require('../scripts/cabin-preview.cjs');
- const snapshot = projectRows([row()],new Date('2026-11-29T12:00:00Z'));
+ const snapshot = projectRows(completeRows(row()),new Date('2026-11-29T12:00:00Z'));
  assert.equal(snapshot.version,3);
- assert.equal(snapshot.cabins.length,1);
- const cabin = snapshot.cabins[0];
+ assert.equal(snapshot.cabins.length,20);
+ const cabin = snapshot.cabins.find(c=>c.number==='10062');
  assert.equal(cabin.key,'msc-meraviglia:10062');
  assert.equal(cabin.deck,10); assert.equal(cabin.occupancy,4);
  assert.equal(cabin.connecting,null); assert.equal(cabin.obstructed,false);
@@ -80,21 +81,21 @@ test('missing null and empty balcony values serialize as publishable Unknown str
  for(const value of [null,undefined,'']){
   const input=row();
   if(value===undefined)delete input['Balcony Type'];else input['Balcony Type']=value;
-  const saved=JSON.parse(JSON.stringify(projectRows([input])));
-  assert.equal(saved.cabins[0].balcony,'Unknown');
-  assert.equal(typeof saved.cabins[0].balcony,'string');
-  assert.ok(Object.hasOwn(saved.cabins[0],'balcony'));
+  const saved=JSON.parse(JSON.stringify(projectRows(completeRows(input))));
+  assert.equal(cabin(saved,'10062').balcony,'Unknown');
+  assert.equal(typeof cabin(saved,'10062').balcony,'string');
+  assert.ok(Object.hasOwn(cabin(saved,'10062'),'balcony'));
  }
 });
 
 const batchRow = (number, deck, extra = {}) => ({...row(), 'Record Key':'msc-meraviglia:' + number, 'Cabin Number':number, Deck:String(deck), ...extra});
 test('projects a multi-cabin batch ordered by deck then number with unique keys', () => {
  const {projectRows}=require('../scripts/cabin-preview.cjs');
- const rows=[batchRow('18001',18),batchRow('5001',5),batchRow('10131',10),batchRow('5014',5)];
+ const rows=completeRows(row()).reverse();
  const snapshot=projectRows(rows,new Date('2026-12-01T09:00:00Z'));
  assert.equal(snapshot.version,3);
- assert.deepEqual(snapshot.cabins.map(c=>c.number),['5001','5014','10131','18001']);
- assert.deepEqual(snapshot.cabins.map(c=>c.deck),[5,5,10,18]);
+ assert.deepEqual(snapshot.cabins.map(c=>c.number),[...NUMBERS].sort((a,b)=>Number(a.slice(0,-3))-Number(b.slice(0,-3))||a.localeCompare(b)));
+ assert.deepEqual(snapshot.cabins.map(c=>c.deck),snapshot.cabins.map(c=>Number(c.number.slice(0,-3))));
  assert.equal(snapshot.generatedAt,'2026-12-01T09:00:00.000Z');
 });
 test('rejects duplicate, oversized, non-draft, and mismatched multi-cabin batches', () => {
@@ -107,23 +108,23 @@ test('rejects duplicate, oversized, non-draft, and mismatched multi-cabin batche
   [batchRow('5001',5,{'Publication Status':'Published'})],
   [batchRow('5001',5,{'Record Key':'msc-meraviglia:5002'})],
   [batchRow('5001',5,{'Connecting Cabin':'maybe'})],
- ]) assert.throws(()=>projectRows(rows),/Invalid cabin data/);
- const linked=projectRows([batchRow('13245',13,{'Connecting Cabin':'Yes with Cabin 13247','Obstructed View?':'No'})]);
- assert.equal(linked.cabins[0].connecting,true);
+ ]) assert.throws(()=>projectRows(Array.isArray(rows)&&rows.length===1&&rows[0]&&NUMBERS.includes(rows[0]['Cabin Number'])?completeRows(rows[0]):rows),/Invalid cabin data/);
+ const linked=projectRows(completeRows(batchRow('13245',13,{'Connecting Cabin':'Yes with Cabin 13247','Obstructed View?':'No'})));
+ assert.equal(cabin(linked,'13245').connecting,true);
 });
 test('batch projection keeps private notes and internal fields out of the public snapshot', () => {
  const {projectRows}=require('../scripts/cabin-preview.cjs');
- const snapshot=projectRows([batchRow('5001',5,{'Private Notes':'PRIVATE_SENTINEL','Configuration Notes':'ages 6+','_creator':'PRIVATE_SENTINEL'})]);
+ const snapshot=projectRows(completeRows(batchRow('5001',5,{'Private Notes':'PRIVATE_SENTINEL','Configuration Notes':'ages 6+','_creator':'PRIVATE_SENTINEL'})));
  const text=JSON.stringify(snapshot);
  assert.doesNotMatch(text,/PRIVATE_SENTINEL|_creator|Private Notes/);
  assert.deepEqual(Object.keys(snapshot).sort(),['cabins','generatedAt','sourceVerification','version']);
 });
-test('committed snapshot holds the nine checked cabins with only allowlisted public fields', () => {
+test('committed snapshot holds all twenty approved cabins with only allowlisted public fields', () => {
  const {PUBLIC_FIELDS,V2_PUBLIC_FIELDS}=require('../scripts/cabin-preview.cjs');
  const snapshot=JSON.parse(require('node:fs').readFileSync(path.resolve(__dirname,'../src/data/cabin-preview.json'),'utf8'));
- assert.ok([2,3].includes(snapshot.version));
- assert.equal(snapshot.cabins.length,9);
- assert.deepEqual(snapshot.cabins.map(c=>c.number),['5001','5014','8049','8057','10062','10131','13245','15008','18001']);
+ assert.equal(snapshot.version,3);
+ assert.equal(snapshot.cabins.length,20);
+ assert.deepEqual(snapshot.cabins.map(c=>c.number),NUMBERS);
  for(const c of snapshot.cabins){
   assert.deepEqual(Object.keys(c).sort(),[...(snapshot.version===3?PUBLIC_FIELDS:V2_PUBLIC_FIELDS)].sort(),c.number);
   assert.equal(c.key,'msc-meraviglia:'+c.number);

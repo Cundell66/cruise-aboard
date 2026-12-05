@@ -4,6 +4,8 @@ export function isNotApplicable(value: unknown): boolean {
 }
 
 export function cabinCategoryLabel(code: string, name: string): string {
-  const applicable = [code, name].filter(value => !isNotApplicable(value));
+  // Blank means unconfirmed, not applicable text; only N/A is an explicit omission.
+  const usable = (value: string) => typeof value === 'string' && !isNotApplicable(value) && /[^\s/]/.test(value);
+  const applicable = [code, name].filter(usable).map(value => value.trim());
   return applicable.length ? applicable.join(' / ') : 'N/A';
 }

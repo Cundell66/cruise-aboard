@@ -1,3 +1,4 @@
+const {completeRows,cabin}=require('./approved20-fixtures.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {projectRows,PUBLIC_FIELDS}=require('../scripts/cabin-preview.cjs');
@@ -5,17 +6,17 @@ const row=()=>({'Record Key':'msc-meraviglia:13245','Publication Status':'Draft'
 module.exports={row};
 test('N/A remains explicit in optional source fields and never becomes false or an identity',()=>{
  for(const marker of ['N/A',' n/a ']) {
-  const c=projectRows([{...row(),'Obstructed View?':marker,'Connecting Cabin':marker,'Accessible Cabin':marker,'Whirlpool?':marker,'Main Bed Position':marker}]).cabins[0];
+  const c=projectRows(completeRows({...row(),'Obstructed View?':marker,'Connecting Cabin':marker,'Accessible Cabin':marker,'Whirlpool?':marker,'Main Bed Position':marker})).cabins.find(c=>c.number==='13245');
   for(const field of ['obstructed','connecting','accessible','whirlpool'])assert.equal(c[field],null);
   for(const field of ['obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails','mainBedPosition'])assert.equal(c[field],marker);
  }
- for(const field of ['Ship','Cabin Number','Deck','Overall Occupancy'])assert.throws(()=>projectRows([{...row(),[field]:'N/A'}]));
+ for(const field of ['Ship','Cabin Number','Deck','Overall Occupancy'])assert.throws(()=>projectRows(completeRows({...row(),[field]:'N/A'})));
 });
 test('identity edits fail clearly rather than silently moving a cabin to a different route',()=>{
- for(const edit of [{Ship:'Other ship'},{'Cabin Number':'13247'}])assert.throws(()=>projectRows([{...row(),...edit}]),/Invalid cabin data: identity mismatch/);
+ for(const edit of [{Ship:'Other ship'},{'Cabin Number':'13247'}])assert.throws(()=>projectRows(completeRows({...row(),...edit})),/Invalid cabin data: identity mismatch/);
 });
 test('all original columns retain their wording alongside typed predicates in strict v3 projection',()=>{
- const snapshot=projectRows([row()]); const c=snapshot.cabins[0];
+ const snapshot=projectRows(completeRows(row())); const c=snapshot.cabins.find(c=>c.number==='13245');
  assert.equal(snapshot.version,3);
  const mapping={'Cabin Label':'label',Ship:'ship','Cabin Number':'number','Cabin Type':'type','MSC Category Code':'categoryCode','MSC Category Name':'categoryName','Configuration Notes':'configurationNotes','Balcony Type':'balcony','Obstructed View?':'obstructedDetails','Connecting Cabin':'connectingDetails','Accessible Cabin':'accessibleDetails','Bathroom Type':'bathroom','Whirlpool?':'whirlpoolDetails','Bed Setup':'bedSetup'};
  for(const [source,target] of Object.entries(mapping)) assert.equal(c[target],row()[source],source);
@@ -24,7 +25,7 @@ test('all original columns retain their wording alongside typed predicates in st
 });
 test('new public text is bounded, nullable and rejects control characters and non-text',()=>{
  for(const source of ['Cabin Label','Configuration Notes','Obstructed View?','Connecting Cabin','Accessible Cabin','Whirlpool?']) {
-  for(const value of [null,undefined,'']) {const c=projectRows([{...row(),[source]:value}]).cabins[0];assert.ok(Object.values(c).every(v=>v!==undefined));}
-  for(const value of ['x'.repeat(4001),'Yes\u0001',{}]) assert.throws(()=>projectRows([{...row(),[source]:value}]),/Invalid cabin data/);
+  for(const value of [null,undefined,'']) {const c=projectRows(completeRows({...row(),[source]:value})).cabins.find(c=>c.number==='13245');assert.ok(Object.values(c).every(v=>v!==undefined));}
+  for(const value of ['x'.repeat(4001),'Yes\u0001',{}]) assert.throws(()=>projectRows(completeRows({...row(),[source]:value})),/Invalid cabin data/);
  }
 });

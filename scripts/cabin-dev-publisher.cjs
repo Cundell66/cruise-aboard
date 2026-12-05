@@ -10,6 +10,24 @@ const GH='C:/Program Files/GitHub CLI/gh.exe';
 const URL='https://cruise-aboard-git-dev-paul-cundells-projects.vercel.app/meraviglia/cabins/';
 const SHA=/^[0-9a-f]{40}$/;
 const fail=()=>{throw Error('Dev publication refused; check repository state and secure configuration.');};
+function validateSnapshot(snapshot){
+ const keys=(value,allowed)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===[...allowed].sort().join(',');
+ const {PUBLIC_FIELDS}=require('./cabin-preview.cjs');
+ if(!keys(snapshot,['version','generatedAt','sourceVerification','cabins'])||snapshot.version!==3||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
+ const age=Date.now()-Date.parse(snapshot.generatedAt);if(!Number.isFinite(age)||age < -60000||age>3600000||new Date(snapshot.generatedAt).toISOString()!==snapshot.generatedAt)fail();
+ if(!Array.isArray(snapshot.cabins))fail();
+ require('./cabin-approved-scope.cjs').assertApprovedKeys(snapshot.cabins.map(c=>c?.key));
+ const seen=new Set();
+ for(const c of snapshot.cabins){
+  if(!keys(c,PUBLIC_FIELDS))fail();
+  const match=/^msc-meraviglia:(\d{4,5})$/.exec(c.key);if(!match||c.number!==match[1]||c.ship!=='MSC Meraviglia')fail();
+  if(seen.has(c.number))fail();seen.add(c.number);
+  if(!Number.isInteger(c.deck)||c.deck<1||c.deck>19||!Number.isInteger(c.occupancy)||c.occupancy<1||c.occupancy>8)fail();
+  for(const k of ['type','categoryCode','categoryName','balcony','bathroom','bedSetup','mainBedPosition','advice','label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
+  for(const k of ['obstructed','connecting','accessible','whirlpool'])if(![true,false,null].includes(c[k]))fail();
+  if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition)&&c.mainBedPosition.trim().toUpperCase()!=='N/A')fail();
+ }
+}
 function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=async(exe,args,opts)=>(await execute(exe,args,opts)).stdout,wait=ms=>new Promise(r=>setTimeout(r,ms)),pollAttempts=12}={}) {
  const childEnv={...env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'never'};
  for(const k of Object.keys(childEnv)) if(k.toUpperCase()==='SEATABLE_API_TOKEN') delete childEnv[k];
@@ -21,7 +39,7 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
   if(!result['refs/heads/main']||!result['refs/heads/dev'])fail();return result;
  };
  return async()=>{
-  if(env.CABIN_DEV_PUBLISH!=='1')return {status:'local-only'};
+  if(env.CABIN_DEV_PUBLISH!=='1'||env.CABIN_LISTING_SCOPE!=='approved20')return {status:'local-only'};
   let lock,lockPath;
   try{
    const gitDir=(await git('rev-parse','--absolute-git-dir')).trim();
@@ -38,24 +56,7 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
    };
    await guard();
    const snapshot=JSON.parse(await fs.readFile(path.join(root,FILE),'utf8'));
-   const keys=(value,allowed)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===allowed.sort().join(',');
-   const {PUBLIC_FIELDS,V2_PUBLIC_FIELDS}=require('./cabin-preview.cjs');
-   const CABIN_KEYS=snapshot.version===3 ? [...PUBLIC_FIELDS] : [...V2_PUBLIC_FIELDS];
-   if(!keys(snapshot,['version','generatedAt','sourceVerification','cabins'])||![2,3].includes(snapshot.version)||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
-   const age=Date.now()-Date.parse(snapshot.generatedAt);if(!Number.isFinite(age)||age < -60000||age>3600000||new Date(snapshot.generatedAt).toISOString()!==snapshot.generatedAt)fail();
-   if(!Array.isArray(snapshot.cabins)||snapshot.cabins.length<1||snapshot.cabins.length>50)fail();
-   const seen=new Set();
-   for(const c of snapshot.cabins){
-    if(!keys(c,CABIN_KEYS))fail();
-    const match=/^msc-meraviglia:(\d{4,5})$/.exec(c.key);if(!match||c.number!==match[1]||c.ship!=='MSC Meraviglia')fail();
-    if(seen.has(c.number))fail();seen.add(c.number);
-    if(!Number.isInteger(c.deck)||c.deck<1||c.deck>19||!Number.isInteger(c.occupancy)||c.occupancy<1||c.occupancy>8)fail();
-    for(const k of ['type','categoryCode','categoryName','balcony','bathroom','bedSetup','mainBedPosition','advice'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
-    if(snapshot.version===3)for(const k of ['label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'])if(typeof c[k]!=='string'||c[k].length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))fail();
-    for(const k of ['obstructed','connecting','accessible','whirlpool'])if(![true,false,null].includes(c[k]))fail();
-    if(!['Unknown','By balcony','By bathroom'].includes(c.mainBedPosition)&&c.mainBedPosition.trim().toUpperCase()!=='N/A')fail();
-   }
-   if(!snapshot.cabins.some(c=>c.number==='10062'&&c.key==='msc-meraviglia:10062'))fail();
+   validateSnapshot(snapshot);
    const before=await refs();
    const head=(await git('rev-parse','HEAD')).trim();if(head!==before['refs/heads/dev'])fail();
    const previous=JSON.parse(await git('show',`HEAD:${FILE}`));
@@ -86,4 +87,4 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
   finally{if(lock){await lock.close();await fs.rm(lockPath,{force:true});}}
  };
 }
-module.exports={createPublisher};
+module.exports={createPublisher,validateSnapshot};
