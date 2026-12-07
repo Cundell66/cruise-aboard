@@ -10,13 +10,13 @@ const GH='C:/Program Files/GitHub CLI/gh.exe';
 const URL='https://cruise-aboard-git-dev-paul-cundells-projects.vercel.app/meraviglia/cabins/';
 const SHA=/^[0-9a-f]{40}$/;
 const fail=()=>{throw Error('Dev publication refused; check repository state and secure configuration.');};
-function validateSnapshot(snapshot){
+function validateSnapshot(snapshot,{scope='approved20'}={}){
  const keys=(value,allowed)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===[...allowed].sort().join(',');
  const {PUBLIC_FIELDS}=require('./cabin-preview.cjs');
  if(!keys(snapshot,['version','generatedAt','sourceVerification','cabins'])||snapshot.version!==3||snapshot.sourceVerification!=='Supplied CSV - not independently verified')fail();
  const age=Date.now()-Date.parse(snapshot.generatedAt);if(!Number.isFinite(age)||age < -60000||age>3600000||new Date(snapshot.generatedAt).toISOString()!==snapshot.generatedAt)fail();
  if(!Array.isArray(snapshot.cabins))fail();
- require('./cabin-approved-scope.cjs').assertApprovedKeys(snapshot.cabins.map(c=>c?.key));
+ require('./cabin-approved-scope.cjs').assertApprovedKeys(snapshot.cabins.map(c=>c?.key),scope);
  const seen=new Set();
  for(const c of snapshot.cabins){
   if(!keys(c,PUBLIC_FIELDS))fail();
@@ -31,7 +31,7 @@ function validateSnapshot(snapshot){
 function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=async(exe,args,opts)=>(await execute(exe,args,opts)).stdout,wait=ms=>new Promise(r=>setTimeout(r,ms)),pollAttempts=12}={}) {
  const childEnv={...env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'never'};
  for(const k of Object.keys(childEnv)) if(k.toUpperCase()==='SEATABLE_API_TOKEN') delete childEnv[k];
- const options={cwd:root,env:childEnv,shell:false,timeout:20000,maxBuffer:1024*1024,windowsHide:true};
+ const options={cwd:root,env:childEnv,shell:false,timeout:20000,maxBuffer:env.CABIN_LISTING_SCOPE==='full2214'?16*1024*1024:1024*1024,windowsHide:true};
  const git=(...args)=>run('git',['-c','credential.helper=','-c',`credential.helper=!"${GH}" auth git-credential`,'-c','user.name=Connor Lownds','-c','user.email=20345174+ConnorLownds@users.noreply.github.com',...args],options);
  const refs=async()=>{
   const text=await git('ls-remote','--refs','origin','refs/heads/main','refs/heads/dev'); const result={};
@@ -39,7 +39,7 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
   if(!result['refs/heads/main']||!result['refs/heads/dev'])fail();return result;
  };
  return async()=>{
-  if(env.CABIN_DEV_PUBLISH!=='1'||env.CABIN_LISTING_SCOPE!=='approved20')return {status:'local-only'};
+  if(env.CABIN_DEV_PUBLISH!=='1'||!['approved20','full2214'].includes(env.CABIN_LISTING_SCOPE))return {status:'local-only'};
   let lock,lockPath;
   try{
    const gitDir=(await git('rev-parse','--absolute-git-dir')).trim();
@@ -56,7 +56,7 @@ function createPublisher({root=path.resolve(__dirname,'..'),env=process.env,run=
    };
    await guard();
    const snapshot=JSON.parse(await fs.readFile(path.join(root,FILE),'utf8'));
-   validateSnapshot(snapshot);
+   validateSnapshot(snapshot,{scope:env.CABIN_LISTING_SCOPE});
    const before=await refs();
    const head=(await git('rev-parse','HEAD')).trim();if(head!==before['refs/heads/dev'])fail();
    const previous=JSON.parse(await git('show',`HEAD:${FILE}`));

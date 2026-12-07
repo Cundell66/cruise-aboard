@@ -60,7 +60,7 @@ const pages = [
   { number: '9273', label: 'new source record with unconfirmed category code' },
   { number: '14034', label: 'new source record with partial obstruction' },
   { number: '11002', label: 'new source record with connecting partner' },
-  { number: '10064', label: 'accepted reference' },
+  { number: 'design-demo', label: 'accepted fictional reference' },
 ];
 try {
   const initial = await ready();
@@ -112,7 +112,7 @@ try {
       };
       try {
         for (const route of pages) {
-          const isDemo = route.number === '10064';
+          const isDemo = route.number === 'design-demo';
           const response = await page.goto(`${base}/meraviglia/cabins/${route.number}/`, { waitUntil: 'networkidle' });
           assert.equal(response.status(), 200);
           const decline = page.getByRole('button', { name: 'Decline', exact: true });

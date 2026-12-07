@@ -5,7 +5,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const { load } = require('./cabin-demo.test.cjs');
 function render() {
   process.env.VERCEL_ENV = 'preview';
-  try { return renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/10064/page.tsx').default)); }
+  try { return renderToStaticMarkup(React.createElement(load('src/app/meraviglia/cabins/design-demo/page.tsx').default)); }
   finally { delete process.env.VERCEL_ENV; }
 }
 test('property overview exposes four icon facts, two-photo mosaic and in-page navigation', () => {

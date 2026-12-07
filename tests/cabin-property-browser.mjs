@@ -34,7 +34,7 @@ async function ready() {
   const deadline = Date.now() + 150000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw Error(`Owned Next exited ${child.exitCode}: ${log}`);
-    try { const response = await fetch(base + '/meraviglia/cabins/10064/', { signal: AbortSignal.timeout(12000) }); if ([200,404].includes(response.status)) return response; } catch {}
+    try { const response = await fetch(base + '/meraviglia/cabins/design-demo/', { signal: AbortSignal.timeout(12000) }); if ([200,404].includes(response.status)) return response; } catch {}
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   throw Error('Owned Next did not become ready: ' + log);
@@ -83,7 +83,7 @@ try {
         receipt.states.push({ width, state, axeViolations: 0, incomplete: result.incomplete.map(v => v.id) });
       };
       try {
-        const response = await page.goto(base + '/meraviglia/cabins/10064/', { waitUntil: 'networkidle' });
+        const response = await page.goto(base + '/meraviglia/cabins/design-demo/', { waitUntil: 'networkidle' });
         assert.equal(response.status(), 200);
         const decline = page.getByRole('button', { name: 'Decline', exact: true });
         if (await decline.isVisible()) await decline.click();

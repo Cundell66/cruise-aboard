@@ -27,7 +27,7 @@ function load(relative) {
 }
 test('second cabin renders explicitly fictional full record without genuine review claims', () => {
   process.env.CABIN_PROTOTYPE = '1'; delete process.env.VERCEL_ENV;
-  const page = load('src/app/meraviglia/cabins/10064/page.tsx');
+  const page = load('src/app/meraviglia/cabins/design-demo/page.tsx');
   const html = renderToStaticMarkup(React.createElement(page.default));
   assert.deepEqual(page.metadata.robots, { index: false, follow: false });
   for (const text of ['Demo cabin — fictional details and sample review. Photos are illustrative, not cabin 10064.', 'Cabin 10064', 'MSC Meraviglia', '1 sample review', '4/5 sample rating', 'Bathroom', 'Connecting', 'Lifts', 'Above', 'Below', 'Berths', 'Bed by balcony', 'What worked well', 'What could be better', 'Sample display name', 'Sailing details']) assert.ok(html.includes(text), text);
@@ -46,7 +46,7 @@ test('completed demo includes two credited illustrative photos, not exact-cabin 
   const manifest = load('src/data/cabin-demo-photos.json');
   assert.equal(manifest.photos.length, 2, 'Two licensed photos must be integrated before release');
   process.env.VERCEL_ENV = 'preview';
-  const page = load('src/app/meraviglia/cabins/10064/page.tsx');
+  const page = load('src/app/meraviglia/cabins/design-demo/page.tsx');
   const html = renderToStaticMarkup(React.createElement(page.default));
   for (const photo of manifest.photos) {
     assert.ok(photo.src.startsWith('/images/cabin-demo/'));

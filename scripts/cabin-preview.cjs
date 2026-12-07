@@ -4,7 +4,7 @@ const SHIP = 'MSC Meraviglia';
 const STATUS = 'Draft';
 const V2_PUBLIC_FIELDS = ['key','ship','number','deck','occupancy','type','categoryCode','categoryName','balcony','obstructed','connecting','accessible','whirlpool','bathroom','bedSetup','mainBedPosition','advice'];
 const PUBLIC_FIELDS = [...V2_PUBLIC_FIELDS,'label','configurationNotes','obstructedDetails','connectingDetails','accessibleDetails','whirlpoolDetails'];
-const MAX_CABINS = 50;
+const {scopeKeys,assertApprovedKeys}=require('./cabin-approved-scope.cjs');
 const isNotApplicable = value => typeof value === 'string' && value.trim().toUpperCase() === 'N/A';
 const IDENTITY_ERROR = 'Invalid cabin data: identity mismatch. Ship and Cabin Number must match the saved Record Key; routes are not retargeted.';
 
@@ -59,11 +59,11 @@ function projectRow(r) {
  };
 }
 
-function projectRows(rows, now = new Date()) {
+function projectRows(rows, now = new Date(), {scope='approved20'}={}) {
  const invalid = () => { throw new Error('Invalid cabin data'); };
- if (!Array.isArray(rows) || rows.length < 1 || rows.length > MAX_CABINS) invalid();
+ assertApprovedKeys(Array.isArray(rows)?rows.map(r=>r?.['Record Key']):null,scope);
  const cabins = rows.map(projectRow);
- require('./cabin-approved-scope.cjs').assertApprovedKeys(cabins.map(c => c.key));
+ assertApprovedKeys(cabins.map(c => c.key),scope);
  if (new Set(cabins.map(c => c.key)).size !== cabins.length) invalid();
  if (new Set(cabins.map(c => c.number)).size !== cabins.length) invalid();
  cabins.sort((a, b) => a.deck - b.deck || (a.number < b.number ? -1 : a.number > b.number ? 1 : 0));
@@ -84,9 +84,10 @@ function changedRecords(previous, cabins) {
  return changed;
 }
 
-async function refreshSnapshot({token=process.env.SEATABLE_API_TOKEN,fetchImpl=fetch,file=SNAPSHOT_PATH,now=new Date()}={}) {
+async function refreshSnapshot({token=process.env.SEATABLE_API_TOKEN,fetchImpl=fetch,file=SNAPSHOT_PATH,now=new Date(),scope='approved20'}={}) {
  let temporary;
  try {
+  const expected=scopeKeys(scope);
   if(typeof token !== 'string' || !token.trim()) throw Error();
   const get = async (url, bearer) => {
    const response = await fetchImpl(url,{method:'GET',headers:{Authorization:['Bearer',bearer].join(' ')},redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -96,8 +97,17 @@ async function refreshSnapshot({token=process.env.SEATABLE_API_TOKEN,fetchImpl=f
   const auth = await get('https://cloud.seatable.io/api/v2.1/dtable/app-access-token/',token);
   if(!auth || typeof auth.access_token !== 'string' || !auth.access_token || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(auth.dtable_uuid)) throw Error();
   if(auth.dtable_uuid !== '9a105708-a986-409d-98d4-afba03595a01' || String(auth.workspace_id) !== '119147') throw Error();
-  const payload = await get(`https://cloud.seatable.io/api-gateway/api/v2/dtables/${auth.dtable_uuid}/rows/?table_name=Cabins&convert_keys=true&start=0&limit=1000`,auth.access_token);
-  const snapshot = projectRows(payload.rows,now);
+  const rows=[], pageSize=1000, maxPages=Math.floor(expected.length/pageSize)+1;
+  let complete=false;
+  for(let page=0;page<maxPages;page++){
+   const payload=await get(`https://cloud.seatable.io/api-gateway/api/v2/dtables/${auth.dtable_uuid}/rows/?table_name=Cabins&convert_keys=true&start=${page*pageSize}&limit=${pageSize}`,auth.access_token);
+   if(!payload||!Array.isArray(payload.rows)||payload.rows.length>pageSize)throw Error();
+   rows.push(...payload.rows);
+   if(rows.length>expected.length)throw Error();
+   if(payload.rows.length<pageSize){complete=true;break;}
+  }
+  if(!complete)throw Error();
+  const snapshot = projectRows(rows,now,{scope});
   let previous=null;
   try {previous=JSON.parse(await fs.readFile(file,'utf8'));} catch(e) {if(e.code !== 'ENOENT') throw e;}
   if(previous && (!Number.isFinite(Date.parse(previous.generatedAt)) || Date.parse(previous.generatedAt)>=now.getTime())) throw Error();

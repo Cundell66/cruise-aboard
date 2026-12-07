@@ -119,12 +119,14 @@ test('batch projection keeps private notes and internal fields out of the public
  assert.doesNotMatch(text,/PRIVATE_SENTINEL|_creator|Private Notes/);
  assert.deepEqual(Object.keys(snapshot).sort(),['cabins','generatedAt','sourceVerification','version']);
 });
-test('committed snapshot holds all twenty approved cabins with only allowlisted public fields', () => {
+test('committed snapshot holds the exact explicitly selected scope with only allowlisted public fields', () => {
  const {PUBLIC_FIELDS,V2_PUBLIC_FIELDS}=require('../scripts/cabin-preview.cjs');
  const snapshot=JSON.parse(require('node:fs').readFileSync(path.resolve(__dirname,'../src/data/cabin-preview.json'),'utf8'));
  assert.equal(snapshot.version,3);
- assert.equal(snapshot.cabins.length,20);
- assert.deepEqual(snapshot.cabins.map(c=>c.number),NUMBERS);
+ const scope=process.env.CABIN_TEST_SCOPE||'approved20';
+ const {scopeKeys,assertApprovedKeys}=require('../scripts/cabin-approved-scope.cjs');
+ assert.equal(snapshot.cabins.length,scopeKeys(scope).length);
+ assertApprovedKeys(snapshot.cabins.map(c=>c.key),scope);
  for(const c of snapshot.cabins){
   assert.deepEqual(Object.keys(c).sort(),[...(snapshot.version===3?PUBLIC_FIELDS:V2_PUBLIC_FIELDS)].sort(),c.number);
   assert.equal(c.key,'msc-meraviglia:'+c.number);

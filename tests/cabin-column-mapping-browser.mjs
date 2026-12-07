@@ -26,14 +26,14 @@ try {
   await context.route('**/*',route=>{const req=route.request();if(!['GET','HEAD','OPTIONS'].includes(req.method())){receipt.writes.push(req.method()+' '+req.url());return route.abort();}return new URL(req.url()).origin===base?route.continue():route.fulfill({status:200,body:'',contentType:req.resourceType()==='stylesheet'?'text/css':'application/javascript'});});
   const page=await context.newPage();page.on('pageerror',e=>receipt.errors.push(e.message));
   try {
-   for(const number of ['10062','13245','5001','10064']){
+   for(const number of ['10062','13245','5001','design-demo']){
     const response=await page.goto(base+'/meraviglia/cabins/'+number+'/',{waitUntil:'networkidle'});assert.equal(response.status(),200);
     const decline=page.getByRole('button',{name:'Decline',exact:true});if(await decline.isVisible())await decline.click();
     const main=page.locator('main');const text=await main.innerText();
-    assert.match(text,number==='10064'?/0 genuine guest reviews/:/0 guest reviews/);
+    assert.match(text,number==='design-demo'?/0 genuine guest reviews/:/0 guest reviews/);
     assert.doesNotMatch(await page.content(),/PRIVATE_SENTINEL|Private Notes|_creator|SEATABLE_API_TOKEN/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    if(number!=='10064'){
+    if(number!=='design-demo'){
      assert.equal(await main.locator('img, form').count(),0);assert.equal(await main.locator('dl[class*="facts"] svg').count(),7);
      assert.equal(await main.locator('details[open]').count(),0);
      const config=main.locator('details').filter({has:page.getByText('Configuration notes',{exact:true})});

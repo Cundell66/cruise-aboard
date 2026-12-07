@@ -20,7 +20,7 @@ export function CabinFinder({ cabins }: { cabins: readonly SampleCabin[] }) {
   function select(key: Exclude<keyof CabinFilters, 'q'>, label: string, values: string[]) {
     return <label className={styles.field}>{label}<select aria-label={label} value={filters[key] || ''} onChange={event => update(key, event.target.value)}><option value="">Any</option>{values.map(value => <option key={value} value={value}>{value}</option>)}</select></label>;
   }
-  const values = (key: keyof SampleCabin) => Array.from(new Set(cabins.map(c => c[key]).filter(value => !isNotApplicable(value)))).sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+  const values = (key: keyof SampleCabin) => Array.from(new Set(cabins.map(c => c[key]).filter((value): value is string => typeof value === 'string' && !isNotApplicable(value)))).sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
   return <section aria-label="Cabin finder">
     <div className={styles.filters}>
       <label className={styles.search}>Cabin number<input type="search" inputMode="numeric" placeholder="Try 10062" value={filters.q || ''} onChange={event => update('q',event.target.value)} /></label>
@@ -30,9 +30,9 @@ export function CabinFinder({ cabins }: { cabins: readonly SampleCabin[] }) {
       </div><p>Filters use recorded details only. Missing information means unknown, not no.</p></details>
     </div>
     <div className={styles.resultsHeading}><p role="status" aria-live="polite"><strong>{results.length}</strong> of {cabins.length} preview records</p><button type="button" onClick={clear}>Clear all filters</button></div>
-    {results.length === 0 ? <div className={styles.empty}><h2>No matching cabins</h2><p>Try another number or remove a filter. Only {cabins.length} preview records are included.</p><button type="button" onClick={clear}>Show all preview records</button></div> : <ul className={styles.grid}>{results.map(cabin => <li key={cabin.number} data-cabin-number={cabin.number}><article className={styles.card}>
-      {!isNotApplicable(cabin.type) && <p className={styles.type}>{cabin.type}</p>}<h2 className="font-headline"><Link href={'/meraviglia/cabins/'+cabin.number+'/'}>Cabin {cabin.number}</Link></h2>
-      {!isNotApplicable(cabin.category) && <p className={styles.category}>{cabin.category}</p>}<dl className={styles.snapshot}><div><dt>Deck</dt><dd>{cabin.deck}</dd></div><div><dt>Recorded capacity</dt><dd>{cabin.capacity} {cabin.capacity==='1'?'person':'people'}</dd></div></dl><p className={styles.review}>{cabin.number==='10064'?'Demo — fictional details · 4/5 sample rating · 1 sample review (not genuine guest feedback)':'0 guest reviews'}</p>
+    {results.length === 0 ? <div className={styles.empty}><h2>No matching cabins</h2><p>Try another number or remove a filter. Only {cabins.length} preview records are included.</p><button type="button" onClick={clear}>Show all preview records</button></div> : <ul className={styles.grid}>{results.map(cabin => <li key={cabin.demonstration?'design-demo':cabin.number} data-cabin-number={cabin.demonstration?'design-demo':cabin.number}><article className={styles.card}>
+      {!isNotApplicable(cabin.type) && <p className={styles.type}>{cabin.type}</p>}<h2 className="font-headline"><Link href={cabin.demonstration?'/meraviglia/cabins/design-demo/':'/meraviglia/cabins/'+cabin.number+'/'}>{cabin.demonstration?'Demo Cabin':'Cabin'} {cabin.number}</Link></h2>
+      {!isNotApplicable(cabin.category) && <p className={styles.category}>{cabin.category}</p>}<dl className={styles.snapshot}><div><dt>Deck</dt><dd>{cabin.deck}</dd></div><div><dt>Recorded capacity</dt><dd>{cabin.capacity} {cabin.capacity==='1'?'person':'people'}</dd></div></dl><p className={styles.review}>{cabin.demonstration?'Demo — fictional details · 4/5 sample rating · 1 sample review (not genuine guest feedback)':'0 guest reviews'}</p>
     </article></li>)}</ul>}
   </section>;
 }
