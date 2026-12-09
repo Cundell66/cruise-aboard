@@ -18,163 +18,169 @@ interface ItineraryInfo {
   title: string;
 }
 
+interface SnapshotCruise {
+  id: string;
+  ref: string;
+  ship: string;
+  nights: number;
+  startsOn: string;
+  endsOn: string;
+  fromPort: string;
+  ports: string[];
+  airports: string[];
+  travelType: string;
+  regions: string[];
+  fromPrice: number;
+  flyPrice: number | null;
+  insidePrice: number | null;
+  balconyPrice: number | null;
+  suitePrice: number | null;
+  available: boolean;
+}
+
+interface CruiseSnapshot {
+  generatedAt: string;
+  shipImages: Record<string, string>;
+  southampton: SnapshotCruise[];
+  flyCruises: SnapshotCruise[];
+  barcelona: SnapshotCruise[];
+}
+
 export interface CruiseData {
   featuredCruises: CruiseOffer[];
   allCruises: CruiseOffer[];
+  flyCruises: CruiseOffer[];
+  barcelonaCruises: CruiseOffer[];
+  generatedAt: string;
+}
+
+const PLACEHOLDER = 'https://placehold.co/600x400.jpg';
+
+const AIRPORT_NAMES: Record<string, string> = {
+  MAN: 'Manchester', LHR: 'Heathrow', LGW: 'Gatwick', STN: 'Stansted', LTN: 'Luton',
+  BHX: 'Birmingham', EDI: 'Edinburgh', GLA: 'Glasgow', NCL: 'Newcastle', LPL: 'Liverpool',
+  BRS: 'Bristol', BFS: 'Belfast', DUB: 'Dublin',
+};
+
+function airportNames(codes: string[]): string[] {
+  return codes.map((code) => AIRPORT_NAMES[code] ?? code);
+}
+
+function readJson<T>(relativePath: string): T {
+  return JSON.parse(fs.readFileSync(path.join(process.cwd(), relativePath), 'utf-8')) as T;
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function portList(ports: string[], exclude: string[]): string {
+  return ports
+    .filter((port) => !exclude.some((skip) => port.trim().toLowerCase() === skip))
+    .join('<span class="text-blue-600 mx-1">● </span>');
 }
 
 export async function getCruiseData(): Promise<CruiseData> {
-  const token = process.env.TOKEN;
-  const appId = process.env.APPID;
+  const snapshot = readJson<CruiseSnapshot>('src/data/cruise-data.json');
+  const itineraryMap = new Map<string, { imageUrl: string; title: string }>(
+    readJson<{ itineraries: ItineraryInfo[] }>('src/lib/itinerary-images.json').itineraries.map((item) => [
+      item.vendor_id,
+      { imageUrl: item.imageUrl, title: item.title },
+    ]),
+  );
+  const featuredData = readJson<{ featured: FeaturedCruiseInfo[] }>('content/featured-cruises.json');
+  const featuredMap = new Map(featuredData.featured.map((item) => [item.vendor_id, item]));
+  const featuredIds = new Set(featuredData.featured.map((item) => item.vendor_id));
 
-  if (!token || !appId) {
-    console.error('API token or App ID is not set in environment variables.');
-    return { featuredCruises: [], allCruises: [] };
-  }
-
-  // Read and parse itinerary images and titles
-  const itineraryImagesFilePath = path.join(process.cwd(), 'src', 'lib', 'itinerary-images.json');
-  const itineraryImagesJsonData = fs.readFileSync(itineraryImagesFilePath, 'utf-8');
-  const itineraryImagesData = JSON.parse(itineraryImagesJsonData);
-  const itineraryDataMap = new Map<string, { imageUrl: string; title: string }>(itineraryImagesData.itineraries.map((item: ItineraryInfo) => [item.vendor_id, { imageUrl: item.imageUrl, title: item.title }]));
-
-  // Read and parse featured cruises
-  const featuredCruisesFilePath = path.join(process.cwd(), 'content', 'featured-cruises.json');
-  const featuredCruisesJsonData = fs.readFileSync(featuredCruisesFilePath, 'utf-8');
-  const featuredCruisesData = JSON.parse(featuredCruisesJsonData);
-  const featuredCruiseMap = new Map<string, { offerPrice: number; drinks?: 'included' | 'available'; comments?: string; blurb?: string; insidePrice?: number; balconyPrice?: number }>(featuredCruisesData.featured.map((item: FeaturedCruiseInfo) => [item.vendor_id, { offerPrice: item.offerPrice, drinks: item.drinks, comments: item.comments, blurb: item.blurb, insidePrice: item.insidePrice, balconyPrice: item.balconyPrice }]));
-  const featuredVendorIds = new Set(featuredCruisesData.featured.map((item: FeaturedCruiseInfo) => item.vendor_id));
-
-  // Read site settings (editable via Decap CMS)
-  const siteSettingsFilePath = path.join(process.cwd(), 'content', 'site-settings.json');
-  const siteSettingsJsonData = fs.readFileSync(siteSettingsFilePath, 'utf-8');
-  const siteSettings = JSON.parse(siteSettingsJsonData);
-  const discountPercent = siteSettings.voyagerDiscountPercent ?? 5;
-  const voyagerDiscountLabel = siteSettings.voyagerDiscountLabel ?? 'Voyager Discount available';
+  const settings = readJson<{ voyagerDiscountPercent?: number; voyagerDiscountLabel?: string }>('content/site-settings.json');
+  const discountPercent = settings.voyagerDiscountPercent ?? 5;
+  const voyagerLabel = settings.voyagerDiscountLabel ?? 'Voyager Discount available';
   const discountFactor = (100 - discountPercent) / 100;
 
-
-  const baseUrl = `https://www.widgety.co.uk/api/cruises.json?operator=msc-cruises&start_from=Southampton&token=${token}&app_id=${appId}&page=`;
-  const headers = {
-    'User-Agent': 'CruiseAboardTracker/1.2',
-    'Accept': 'application/json;api_version=2',
+  const imageFor = (cruise: SnapshotCruise): string => {
+    const itinerary = itineraryMap.get(cruise.id);
+    if (itinerary?.imageUrl) return itinerary.imageUrl;
+    return snapshot.shipImages[cruise.ship] ?? PLACEHOLDER;
   };
 
-  let allCruisesFromApi: any[] = [];
-  let currentPage = 1;
-  let hasMorePages = true;
-  const maxPages = 10; // Safety break to prevent infinite loops
+  const toOffer = (cruise: SnapshotCruise, mode: 'southampton' | 'fly' | 'barcelona'): CruiseOffer => {
+    const itinerary = itineraryMap.get(cruise.id);
+    const voyageOrigin =
+      mode === 'fly'
+        ? `Fly from ${airportNames(cruise.airports).join(', ')}`
+        : mode === 'barcelona'
+          ? 'From Barcelona to:'
+          : 'From Southampton to:';
+    const exclusions = mode === 'barcelona' ? ['barcelona', 'spain'] : ['southampton', 'united kingdom'];
 
-  try {
-    while (hasMorePages && currentPage <= maxPages) {
-      const response = await fetch(`${baseUrl}${currentPage}`, {
-        headers,
-      });
+    const details = [
+      cruise.ship,
+      `${cruise.nights} nights`,
+      voyageOrigin,
+      portList(cruise.ports, exclusions),
+    ];
+    if (mode === 'fly') details.push('<strong>Flights &amp; transfers included</strong>');
+    details.push('<strong>Premium Drinks Available</strong>', 'Gratuities Included', voyagerLabel);
 
-      if (!response.ok) {
-        console.error(`API call failed for page ${currentPage} with status: ${response.status}`);
-        // Stop pagination on first error
-        break; 
+    const basePrice = mode === 'fly' ? (cruise.flyPrice ?? cruise.fromPrice) : cruise.fromPrice;
+    const discounted = mode === 'fly' ? basePrice : Math.round(basePrice * discountFactor);
+
+    return {
+      id: cruise.id,
+      title: itinerary?.title || cruise.ship,
+      date: formatDate(cruise.startsOn),
+      imageUrl: imageFor(cruise),
+      imageAlt: cruise.ports.join(', ') || cruise.ship,
+      details,
+      originalPrice: basePrice,
+      discountedPrice: discounted,
+      ship: cruise.ship,
+      destination: cruise.ports.join(', ') || 'Various',
+      departureDates: new Date(cruise.startsOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+      nights: cruise.nights,
+      regions: cruise.regions,
+      insidePrice: cruise.insidePrice ?? undefined,
+      balconyPrice: cruise.balconyPrice ?? undefined,
+      fromPort: cruise.fromPort,
+      airports: airportNames(cruise.airports),
+      travelType: cruise.travelType,
+    };
+  };
+
+  const allCruises = snapshot.southampton.map((c) => toOffer(c, 'southampton'));
+  const flyCruises = snapshot.flyCruises.map((c) => toOffer(c, 'fly'));
+  const barcelonaCruises = snapshot.barcelona.map((c) => toOffer(c, 'barcelona'));
+
+  const byDate = (a: CruiseOffer, b: CruiseOffer) => new Date(a.date).getTime() - new Date(b.date).getTime();
+  allCruises.sort(byDate);
+  flyCruises.sort(byDate);
+  barcelonaCruises.sort(byDate);
+
+  // Featured cruises keep the curated order from featured-cruises.json
+  const featuredOrder = new Map(featuredData.featured.map((item, index) => [item.vendor_id, index]));
+  const featuredCruises = allCruises
+    .filter((cruise) => featuredIds.has(String(cruise.id)))
+    .sort((a, b) => (featuredOrder.get(String(a.id)) ?? 99) - (featuredOrder.get(String(b.id)) ?? 99))
+    .map((cruise) => {
+      const info = featuredMap.get(String(cruise.id));
+      if (!info) return cruise;
+      const updated = { ...cruise, details: [...cruise.details] };
+      updated.discountedPrice = info.offerPrice;
+      if (info.insidePrice) updated.insidePrice = info.insidePrice;
+      else if (info.offerPrice) updated.insidePrice = info.offerPrice;
+      if (info.balconyPrice) updated.balconyPrice = info.balconyPrice;
+
+      const drinksIncluded = info.drinks === 'included';
+      updated.drinksIncluded = drinksIncluded;
+      const drinksIndex = updated.details.findIndex((d) => d?.includes('Premium Drinks'));
+      if (drinksIndex !== -1) {
+        updated.details[drinksIndex] = `<strong>Premium Drinks ${drinksIncluded ? 'Included' : 'Available'}</strong>`;
       }
-
-      const data = await response.json();
-      
-      if (data.cruises && data.cruises.length > 0) {
-        allCruisesFromApi = allCruisesFromApi.concat(data.cruises);
-        currentPage++;
-      } else {
-        hasMorePages = false;
-      }
-    }
-
-    const allCruises: CruiseOffer[] = allCruisesFromApi
-      .filter((cruise: any) => cruise.starts_at === 'Southampton' && cruise.cruise_only_price && parseFloat(cruise.cruise_only_price) > 0)
-      .map((cruise: any, index: number) => {
-        const originalPrice = parseFloat(cruise.cruise_only_price) || 0;
-        const itineraryInfo = itineraryDataMap.get(cruise.vendor_id);
-        const imageUrl = itineraryInfo?.imageUrl || 'https://placehold.co/600x400.jpg';
-        const title = itineraryInfo?.title || cruise.ship_title || '';
-        const formattedDestinations = cruise.name
-          ?.split(',')
-          .filter((destination: string) => destination.trim().toLowerCase() !== 'southampton' && destination.trim().toLowerCase() !== 'united kingdom')
-          .join('<span class="text-blue-600 mx-1">● </span>') || '';
-
-        return {
-          id: cruise.vendor_id || index,
-          title: title,
-          date: new Date(cruise.starts_on).toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' }) || 'Date TBC',
-          imageUrl: imageUrl, 
-          imageAlt: cruise.name,
-          details: [
-            cruise.ship_title,
-            `${cruise.cruise_nights} nights`,
-            "From Southampton to:",
-            formattedDestinations,
-            "<strong>Premium Drinks Available</strong>",
-            "Gratuities Included",
-            voyagerDiscountLabel
-          ],
-          originalPrice: originalPrice,
-          discountedPrice: Math.round(originalPrice * discountFactor),
-          ship: cruise.ship_title || '',
-          destination: cruise.name || 'Various',
-          departureDates: new Date(cruise.starts_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) || 'Date TBC',
-          nights: cruise.cruise_nights ? Number(cruise.cruise_nights) : 0,
-          regions: Array.isArray(cruise.regions) ? cruise.regions.map((r: string) => r.trim()).filter(Boolean) : [],
-          insidePrice: cruise.inside_price ? Number(cruise.inside_price) : undefined,
-          balconyPrice: cruise.balcony_price ? Number(cruise.balcony_price) : undefined,
-        };
-      });
-
-    allCruises.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-    // Featured cruises keep the order they're listed in featured-cruises.json
-    // (Connor's curated order, not date order) so the hero card always shows
-    // the intended lead sailing.
-    const featuredOrder = new Map<string, number>();
-    featuredCruisesData.featured.forEach((item: FeaturedCruiseInfo, index: number) => {
-      featuredOrder.set(item.vendor_id, index);
+      const voyagerIndex = updated.details.findIndex((d) => d?.includes('Voyager Discount'));
+      if (voyagerIndex !== -1 && info.comments) updated.details[voyagerIndex] = info.comments;
+      updated.blurb = info.blurb;
+      return updated;
     });
 
-    const featuredCruises = allCruises
-      .filter(cruise => featuredVendorIds.has(String(cruise.id)))
-      .sort((a, b) => (featuredOrder.get(String(a.id)) ?? 99) - (featuredOrder.get(String(b.id)) ?? 99))
-      .map(cruise => {
-          const featuredInfo = featuredCruiseMap.get(String(cruise.id));
-          if (!featuredInfo) return cruise;
-
-          const featuredCruise = { ...cruise, details: [...cruise.details] };
-          
-          featuredCruise.discountedPrice = featuredInfo.offerPrice;
-
-          // Per-cabin price overrides (admin panel): explicit inside/balcony price
-          // wins, then the offer price (inside box), then the live feed price.
-          if (featuredInfo.insidePrice) featuredCruise.insidePrice = featuredInfo.insidePrice;
-          else if (featuredInfo.offerPrice) featuredCruise.insidePrice = featuredInfo.offerPrice;
-          if (featuredInfo.balconyPrice) featuredCruise.balconyPrice = featuredInfo.balconyPrice;
-          const drinksIncluded = featuredInfo.drinks === 'included';
-          featuredCruise.drinksIncluded = drinksIncluded;
-          
-          const drinksIndex = featuredCruise.details.findIndex(detail => detail?.includes("Premium Drinks"));
-          if (drinksIndex !== -1) {
-              const drinksText = `<strong>Premium Drinks ${drinksIncluded ? 'Included' : 'Available'}</strong>`;
-              featuredCruise.details[drinksIndex] = drinksText;
-          }
-
-          const voyagerIndex = featuredCruise.details.findIndex(detail => detail?.includes("Voyager Discount"));
-          if (voyagerIndex !== -1 && featuredInfo.comments) {
-              featuredCruise.details[voyagerIndex] = featuredInfo.comments;
-          }
-
-          featuredCruise.blurb = featuredInfo.blurb;
-
-          return featuredCruise;
-      });
-    
-    return { featuredCruises, allCruises };
-
-  } catch (error) {
-    console.error('Failed to fetch and process cruise offers:', error);
-    return { featuredCruises: [], allCruises: [] };
-  }
+  return { featuredCruises, allCruises, flyCruises, barcelonaCruises, generatedAt: snapshot.generatedAt };
 }

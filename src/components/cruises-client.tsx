@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import type { SuggestAlternativeCruisesOutput } from "@/ai/flows/suggest-alternative-cruises";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { CruiseSuggestions } from "@/components/cruise-suggestions";
@@ -11,16 +11,53 @@ import { OfferCard, type CruiseOffer } from "@/components/offer-card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "./ui/button";
 import { useSearchParams, useRouter } from "next/navigation";
-import { getFilterOptions } from "@/lib/cruise-filters";
+
+type TabKey = 'southampton' | 'fly' | 'barcelona';
 
 interface CruisesClientProps {
-  allCruises: CruiseOffer[];
+  southampton: CruiseOffer[];
+  flyCruises: CruiseOffer[];
+  barcelonaCruises: CruiseOffer[];
   initialMonth?: string;
   initialShip?: string;
   initialDuration?: string;
+  initialTab?: string;
 }
 
-export function CruisesClient({ allCruises, initialMonth, initialShip, initialDuration }: CruisesClientProps) {
+const TABS: { key: TabKey; label: string; heading: string; blurb: string }[] = [
+  {
+    key: 'southampton',
+    label: 'From Southampton',
+    heading: 'MSC Cruises from Southampton',
+    blurb: 'Cruise only, live prices straight from MSC. Find your sailing, then ask Charlie to sort the rest.',
+  },
+  {
+    key: 'fly',
+    label: 'Fly from the UK',
+    heading: 'MSC Fly-Cruises from UK Airports',
+    blurb: 'Flights, transfers and the cruise in one price, from Manchester, Edinburgh, Birmingham and more.',
+  },
+  {
+    key: 'barcelona',
+    label: 'From Barcelona',
+    heading: 'MSC Cruises from Barcelona',
+    blurb: 'Cruise only from Barcelona, for when you would rather arrange your own flights.',
+  },
+];
+
+function toTabKey(value?: string): TabKey {
+  return value === 'fly' || value === 'barcelona' ? value : 'southampton';
+}
+
+export function CruisesClient({
+  southampton,
+  flyCruises,
+  barcelonaCruises,
+  initialMonth,
+  initialShip,
+  initialDuration,
+  initialTab,
+}: CruisesClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -29,11 +66,23 @@ export function CruisesClient({ allCruises, initialMonth, initialShip, initialDu
   const [error, setError] = useState<string | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<Partial<EnquiryFormValues> | undefined>(undefined);
 
+  const [tab, setTab] = useState<TabKey>(toTabKey(initialTab));
   const [monthFilter, setMonthFilter] = useState(initialMonth && initialMonth !== 'all' ? initialMonth : 'all');
   const [shipFilter, setShipFilter] = useState(initialShip && initialShip !== 'all' ? initialShip : 'all');
   const [durationFilter, setDurationFilter] = useState(initialDuration && initialDuration !== 'all' ? initialDuration : 'all');
+  const [airportFilter, setAirportFilter] = useState('all');
 
   const formRef = useRef<HTMLDivElement>(null);
+
+  const activeCruises = tab === 'fly' ? flyCruises : tab === 'barcelona' ? barcelonaCruises : southampton;
+  const activeTab = TABS.find((t) => t.key === tab) ?? TABS[0];
+
+  useEffect(() => {
+    setMonthFilter('all');
+    setShipFilter('all');
+    setDurationFilter('all');
+    setAirportFilter('all');
+  }, [tab]);
 
   const handleFormSubmit = async (data: EnquiryFormValues) => {
     setIsLoading(true);
@@ -62,58 +111,93 @@ export function CruisesClient({ allCruises, initialMonth, initialShip, initialDu
     formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const filterOptions = useMemo(() => getFilterOptions(allCruises), [allCruises]);
+  const options = useMemo(() => {
+    const months = new Set<string>();
+    const ships = new Set<string>();
+    const airports = new Set<string>();
+    activeCruises.forEach((cruise) => {
+      const date = new Date(cruise.date);
+      months.add(`${date.toLocaleString('en-GB', { month: 'long' })} ${date.getFullYear()}`);
+      if (cruise.ship) ships.add(cruise.ship);
+      (cruise.airports ?? []).forEach((a) => airports.add(a));
+    });
+    return {
+      months: Array.from(months).sort((a, b) => new Date(a).getTime() - new Date(b).getTime()),
+      ships: Array.from(ships).sort(),
+      airports: Array.from(airports).sort(),
+    };
+  }, [activeCruises]);
 
   const filteredCruises = useMemo(() => {
-    return allCruises.filter(cruise => {
-        const date = new Date(cruise.date);
-        const cruiseMonthYear = `${date.toLocaleString('en-GB', { month: 'long' })} ${date.getFullYear()}`;
+    return activeCruises.filter((cruise) => {
+      const date = new Date(cruise.date);
+      const cruiseMonthYear = `${date.toLocaleString('en-GB', { month: 'long' })} ${date.getFullYear()}`;
 
-        const monthMatch = monthFilter === 'all' || cruiseMonthYear === monthFilter;
-        const shipMatch = shipFilter === 'all' || cruise.ship === shipFilter;
-        const durationMatch = durationFilter === 'all'
-          || (durationFilter === '3-5' && cruise.nights && cruise.nights >= 3 && cruise.nights <= 5)
-          || (durationFilter === '6-9' && cruise.nights && cruise.nights >= 6 && cruise.nights <= 9)
-          || (durationFilter === '10+' && cruise.nights && cruise.nights >= 10);
+      const monthMatch = monthFilter === 'all' || cruiseMonthYear === monthFilter;
+      const shipMatch = shipFilter === 'all' || cruise.ship === shipFilter;
+      const airportMatch = airportFilter === 'all' || (cruise.airports ?? []).includes(airportFilter);
+      const durationMatch = durationFilter === 'all'
+        || (durationFilter === '3-5' && cruise.nights && cruise.nights >= 3 && cruise.nights <= 5)
+        || (durationFilter === '6-9' && cruise.nights && cruise.nights >= 6 && cruise.nights <= 9)
+        || (durationFilter === '10+' && cruise.nights && cruise.nights >= 10);
 
-        return monthMatch && shipMatch && durationMatch;
+      return monthMatch && shipMatch && airportMatch && durationMatch;
     });
-  }, [allCruises, monthFilter, shipFilter, durationFilter]);
+  }, [activeCruises, monthFilter, shipFilter, durationFilter, airportFilter]);
 
-  const syncFiltersToUrl = (month: string, ship: string, duration: string) => {
+  const syncFiltersToUrl = (next: { tab?: TabKey; month?: string; ship?: string; duration?: string }) => {
     const params = new URLSearchParams(searchParams.toString());
-    const set = (key: string, value: string) => {
+    const set = (key: string, value?: string) => {
       if (value && value !== 'all') params.set(key, value);
       else params.delete(key);
     };
-    set('month', month);
-    set('ship', ship);
-    set('duration', duration);
-    router.replace(`/cruises?${params.toString()}`, { scroll: false });
+    set('tab', next.tab && next.tab !== 'southampton' ? next.tab : undefined);
+    set('month', next.month ?? monthFilter);
+    set('ship', next.ship ?? shipFilter);
+    set('duration', next.duration ?? durationFilter);
+    const query = params.toString();
+    router.replace(query ? `/cruises?${query}` : '/cruises', { scroll: false });
   };
 
-  const handleMonthChange = (v: string) => { setMonthFilter(v); syncFiltersToUrl(v, shipFilter, durationFilter); };
-  const handleShipChange = (v: string) => { setShipFilter(v); syncFiltersToUrl(monthFilter, v, durationFilter); };
-  const handleDurationChange = (v: string) => { setDurationFilter(v); syncFiltersToUrl(monthFilter, shipFilter, v); };
+  const handleTabChange = (next: TabKey) => {
+    setTab(next);
+    syncFiltersToUrl({ tab: next, month: 'all', ship: 'all', duration: 'all' });
+  };
+
+  const handleMonthChange = (v: string) => { setMonthFilter(v); syncFiltersToUrl({ month: v }); };
+  const handleShipChange = (v: string) => { setShipFilter(v); syncFiltersToUrl({ ship: v }); };
+  const handleDurationChange = (v: string) => { setDurationFilter(v); syncFiltersToUrl({ duration: v }); };
 
   const handleClearFilters = () => {
     setMonthFilter('all');
     setShipFilter('all');
     setDurationFilter('all');
-    router.replace('/cruises', { scroll: false });
+    setAirportFilter('all');
+    syncFiltersToUrl({ month: 'all', ship: 'all', duration: 'all' });
   };
 
-  const hasActiveFilters = monthFilter !== 'all' || shipFilter !== 'all' || durationFilter !== 'all';
+  const hasActiveFilters = monthFilter !== 'all' || shipFilter !== 'all' || durationFilter !== 'all' || airportFilter !== 'all';
 
   return (
     <main className="w-full max-w-7xl mx-auto p-4 md:p-8 flex-grow">
-      <div className="text-center mb-8">
+      <div className="text-center mb-6">
         <h1 className="font-headline text-3xl md:text-5xl font-bold text-primary/90 mb-3">
-          All MSC Cruises from Southampton
+          {activeTab.heading}
         </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Live prices, straight from MSC. Find your sailing, then ask Charlie to sort the rest.
-        </p>
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{activeTab.blurb}</p>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-2 mb-8">
+        {TABS.map((item) => (
+          <Button
+            key={item.key}
+            variant={tab === item.key ? 'default' : 'outline'}
+            onClick={() => handleTabChange(item.key)}
+            className="rounded-full"
+          >
+            {item.label}
+          </Button>
+        ))}
       </div>
 
       <div className="bg-card p-4 rounded-lg border shadow-sm mb-8 flex flex-col md:flex-row items-center gap-4">
@@ -121,12 +205,12 @@ export function CruisesClient({ allCruises, initialMonth, initialShip, initialDu
           <Filter className="w-5 h-5" />
           <span>Filter:</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full flex-grow">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${tab === 'fly' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4 w-full flex-grow`}>
           <Select value={monthFilter} onValueChange={handleMonthChange}>
             <SelectTrigger className="w-full"><SelectValue placeholder="Month..." /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Months</SelectItem>
-              {filterOptions.months.map(month => (
+              {options.months.map((month) => (
                 <SelectItem key={month} value={month}>{month}</SelectItem>
               ))}
             </SelectContent>
@@ -135,11 +219,22 @@ export function CruisesClient({ allCruises, initialMonth, initialShip, initialDu
             <SelectTrigger className="w-full"><SelectValue placeholder="Ship..." /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Ships</SelectItem>
-              {filterOptions.ships.map(ship => (
+              {options.ships.map((ship) => (
                 <SelectItem key={ship} value={ship}>{ship}</SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {tab === 'fly' && (
+            <Select value={airportFilter} onValueChange={setAirportFilter}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Airport..." /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Airports</SelectItem>
+                {options.airports.map((airport) => (
+                  <SelectItem key={airport} value={airport}>{airport}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Select value={durationFilter} onValueChange={handleDurationChange}>
             <SelectTrigger className="w-full"><SelectValue placeholder="Duration..." /></SelectTrigger>
             <SelectContent>
@@ -158,10 +253,14 @@ export function CruisesClient({ allCruises, initialMonth, initialShip, initialDu
         )}
       </div>
 
+      <p className="text-sm text-muted-foreground mb-4">
+        {filteredCruises.length} {filteredCruises.length === 1 ? 'sailing' : 'sailings'}
+      </p>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredCruises.length > 0 ? (
-          filteredCruises.map(offer => (
-            <OfferCard key={offer.id} offer={offer} onRequestQuote={handleRequestQuote} />
+          filteredCruises.map((offer) => (
+            <OfferCard key={`${tab}-${offer.id}`} offer={offer} onRequestQuote={handleRequestQuote} />
           ))
         ) : (
           <div className="md:col-span-2 lg:col-span-3 text-center py-10">

@@ -24,6 +24,9 @@ export interface CruiseOffer {
   insidePrice?: number;
   balconyPrice?: number;
   blurb?: string;
+  fromPort?: string;
+  airports?: string[];
+  travelType?: string;
 }
 
 interface OfferCardProps {
@@ -68,6 +71,9 @@ export function OfferCard({ offer, onRequestQuote }: OfferCardProps) {
               <del className="text-muted-foreground">£{offer.originalPrice}</del>
             )}
             <strong className="text-blue-600 ml-2">£{offer.discountedPrice} pp</strong>
+            {offer.travelType === 'fly cruise' && (
+              <span className="block text-xs text-muted-foreground">Includes flights and transfers</span>
+            )}
           </p>
         </div>
         <div className="p-6 pt-2 mt-auto">

@@ -5,14 +5,16 @@ import type { Metadata } from 'next';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Cruise Aboard - All MSC Cruises from Southampton',
-  description: "Browse live MSC cruises from Southampton with real prices. Filter by month, ship, destination and duration, then ask Charlie to sort the rest.",
+  title: 'MSC Cruises from Southampton, UK Airports and Barcelona',
+  description:
+    "Browse live MSC cruises from Southampton, fly-cruises from UK airports and cruise-only sailings from Barcelona. Real prices, then ask Charlie to sort the rest.",
 };
 
 interface SearchParams {
   month?: string;
   ship?: string;
   duration?: string;
+  tab?: string;
 }
 
 export default async function CruisesPage({
@@ -20,15 +22,18 @@ export default async function CruisesPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const { allCruises } = await getCruiseData();
+  const { allCruises, flyCruises, barcelonaCruises } = await getCruiseData();
   const params = await searchParams;
 
   return (
     <CruisesClient
-      allCruises={allCruises}
+      southampton={allCruises}
+      flyCruises={flyCruises}
+      barcelonaCruises={barcelonaCruises}
       initialMonth={params.month}
       initialShip={params.ship}
       initialDuration={params.duration}
+      initialTab={params.tab}
     />
   );
 }
