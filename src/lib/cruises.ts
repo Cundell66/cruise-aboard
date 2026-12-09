@@ -4,6 +4,7 @@ import itineraryImages from "@/lib/itinerary-images.json";
 import featuredCruisesJson from "../../content/featured-cruises.json";
 import siteSettingsJson from "../../content/site-settings.json";
 import portImagesJson from "@/lib/port-images.json";
+import itineraryMapJson from "@/lib/itinerary-map.json";
 
 interface FeaturedCruiseInfo {
   vendor_id: string;
@@ -119,7 +120,12 @@ export async function getCruiseData(): Promise<CruiseData> {
   // Image priority: the hand-curated MSC itinerary art, then a destination port
   // photo (rotated deterministically per sailing so the grid is not repetitive),
   // then a country photo, then the ship.
+  const mscItineraryMaps = (itineraryMapJson as { maps: Record<string, string> }).maps;
+
   const imageFor = (cruise: SnapshotCruise): string => {
+    // MSC's own route map for this exact sailing, downloaded and self-hosted.
+    const mscMap = mscItineraryMaps[cruise.id];
+    if (mscMap) return mscMap;
     const itinerary = itineraryMap.get(cruise.id);
     if (itinerary?.imageUrl) return itinerary.imageUrl;
 
