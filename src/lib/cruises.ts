@@ -106,7 +106,7 @@ export async function getCruiseData(): Promise<CruiseData> {
   const commissionShare = settings.commissionSharePercent ?? 15;
   const shareBackPercent = (commissionBase * commissionShare) / 100;
   const discountFactor = (100 - shareBackPercent) / 100;
-  const shareLabel = settings.commissionShareLabel ?? `${commissionShare}% of our commission back`;
+  const shareLabel = settings.commissionShareLabel ?? 'Voyager Discount available';
 
   const portImages = (portImagesJson as { ports: Record<string, { href: string }> }).ports;
 
@@ -171,8 +171,7 @@ export async function getCruiseData(): Promise<CruiseData> {
       portList(cruise.ports, exclusions),
     ];
     if (mode === 'fly') details.push('<strong>Flights &amp; transfers included</strong>');
-    details.push('<strong>Premium Drinks Available</strong>', 'Gratuities Included');
-    if (mode !== 'fly') details.push(shareLabel);
+    details.push('<strong>Premium Drinks Available</strong>', 'Gratuities Included', shareLabel);
 
     const basePrice = mode === 'fly' ? (cruise.flyPrice ?? cruise.fromPrice) : cruise.fromPrice;
     const discounted = mode === 'fly' ? basePrice : Math.round(basePrice * discountFactor);
