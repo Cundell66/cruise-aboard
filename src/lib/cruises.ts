@@ -1,6 +1,8 @@
-import fs from 'fs';
-import path from 'path';
 import { type CruiseOffer } from "@/components/offer-card";
+import cruiseSnapshotJson from "@/data/cruise-data.json";
+import itineraryImages from "@/lib/itinerary-images.json";
+import featuredCruisesJson from "../../content/featured-cruises.json";
+import siteSettingsJson from "../../content/site-settings.json";
 
 interface FeaturedCruiseInfo {
   vendor_id: string;
@@ -66,10 +68,6 @@ function airportNames(codes: string[]): string[] {
   return codes.map((code) => AIRPORT_NAMES[code] ?? code);
 }
 
-function readJson<T>(relativePath: string): T {
-  return JSON.parse(fs.readFileSync(path.join(process.cwd(), relativePath), 'utf-8')) as T;
-}
-
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' });
 }
@@ -81,18 +79,20 @@ function portList(ports: string[], exclude: string[]): string {
 }
 
 export async function getCruiseData(): Promise<CruiseData> {
-  const snapshot = readJson<CruiseSnapshot>('src/data/cruise-data.json');
+  // Imported statically, not read from disk: Vercel's serverless bundles only
+  // trace static imports, so fs.readFileSync with a computed path failed there.
+  const snapshot = cruiseSnapshotJson as CruiseSnapshot;
   const itineraryMap = new Map<string, { imageUrl: string; title: string }>(
-    readJson<{ itineraries: ItineraryInfo[] }>('src/lib/itinerary-images.json').itineraries.map((item) => [
+    (itineraryImages as { itineraries: ItineraryInfo[] }).itineraries.map((item) => [
       item.vendor_id,
       { imageUrl: item.imageUrl, title: item.title },
     ]),
   );
-  const featuredData = readJson<{ featured: FeaturedCruiseInfo[] }>('content/featured-cruises.json');
+  const featuredData = featuredCruisesJson as unknown as { featured: FeaturedCruiseInfo[] };
   const featuredMap = new Map(featuredData.featured.map((item) => [item.vendor_id, item]));
   const featuredIds = new Set(featuredData.featured.map((item) => item.vendor_id));
 
-  const settings = readJson<{ voyagerDiscountPercent?: number; voyagerDiscountLabel?: string }>('content/site-settings.json');
+  const settings = siteSettingsJson as { voyagerDiscountPercent?: number; voyagerDiscountLabel?: string };
   const discountPercent = settings.voyagerDiscountPercent ?? 5;
   const voyagerLabel = settings.voyagerDiscountLabel ?? 'Voyager Discount available';
   const discountFactor = (100 - discountPercent) / 100;
