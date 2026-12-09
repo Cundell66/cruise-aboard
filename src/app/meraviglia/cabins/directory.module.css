@@ -1,0 +1,39 @@
+/* Hallmark: existing Cruise Aboard tokens; compact cabin workbench. */
+/* Critique: source-backed text, no decorative placeholders or invented evidence. */
+.page {max-width:1160px;margin:0 auto;padding:32px 24px 72px;min-width:0;}
+.page nav {font-size:.875rem;margin-bottom:24px;}
+.page a {text-underline-offset:4px;}
+.page nav a {text-decoration:underline;}
+.hero {margin-bottom:24px;}
+.hero h1 {font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin-bottom:12px;overflow-wrap:break-word;}
+.hero p {font-size:1.125rem;}
+.notice {border-left:3px solid hsl(var(--accent));padding:12px 16px;background:hsl(var(--secondary));line-height:1.6;margin-bottom:24px;font-size:.875rem;}
+.filters {display:grid;grid-template-columns:2fr 1.3fr .7fr 1fr;gap:16px;padding:24px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);}
+.field,.search {display:flex;flex-direction:column;gap:8px;font-size:.875rem;min-width:0;}
+.filters input,.filters select {width:100%;min-height:44px;border:1px solid hsl(var(--border));border-radius:calc(var(--radius) - 2px);padding:8px 12px;background:hsl(var(--background));color:hsl(var(--foreground));font-size:1rem;}
+.more {grid-column:1/-1;}
+.more summary {cursor:pointer;min-height:32px;padding:4px 0;font-weight:600;}
+.more p {font-size:.875rem;margin-top:12px;}
+.extra {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:12px;}
+.resultsHeading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 16px;}
+.page button {text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 4px;}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;}
+.grid li {min-width:0;}
+.card {height:100%;border:1px solid hsl(var(--border));background:hsl(var(--card));padding:24px;border-radius:var(--radius);}
+.type {font-size:.875rem;color:hsl(var(--muted-foreground));margin-bottom:8px;}
+.card h2 {font-size:1.5rem;margin-bottom:8px;}
+.card h2 a:hover {text-decoration:underline;}
+.category {font-size:.875rem;min-height:44px;overflow-wrap:break-word;}
+.snapshot {display:flex;flex-wrap:wrap;gap:24px;margin-top:16px;}
+.snapshot dt,.facts dt {font-size:.875rem;color:hsl(var(--muted-foreground));}
+.snapshot dd {font-weight:600;margin-top:4px;}
+.review {margin-top:20px;border-top:1px solid hsl(var(--border));padding-top:12px;font-size:.875rem;}
+.empty {padding:40px 24px;border:1px dashed hsl(var(--border));text-align:center;}
+.empty h2 {font-size:1.5rem;margin-bottom:12px;}
+.page :is(a,button,input,select,summary):focus-visible {outline:3px solid hsl(var(--ring));outline-offset:4px;}
+.facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:24px 0;}
+.facts div {padding:16px 0;border-bottom:1px solid hsl(var(--border));}
+.facts dd {margin-top:4px;overflow-wrap:break-word;}
+.page section>h2 {font-size:1.5rem;margin-top:24px;}
+@media(max-width:900px){.filters {grid-template-columns:repeat(2,minmax(0,1fr));}.grid {grid-template-columns:repeat(2,minmax(0,1fr));}.extra {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.page {padding:24px 16px 48px;}.filters {padding:16px;}.search {grid-column:1/-1;}.grid,.facts {grid-template-columns:minmax(0,1fr);}.extra {grid-template-columns:minmax(0,1fr);}.card {padding:20px;}.resultsHeading {font-size:.875rem;}.category {min-height:0;}}
