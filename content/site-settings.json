@@ -1,4 +1,5 @@
 {
-  "voyagerDiscountPercent": 5,
-  "voyagerDiscountLabel": "Voyager Discount available"
+  "commissionBasePercent": 18,
+  "commissionSharePercent": 15,
+  "commissionShareLabel": "15% of our commission back"
 }

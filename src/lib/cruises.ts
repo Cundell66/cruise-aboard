@@ -94,10 +94,19 @@ export async function getCruiseData(): Promise<CruiseData> {
   const featuredMap = new Map(featuredData.featured.map((item) => [item.vendor_id, item]));
   const featuredIds = new Set(featuredData.featured.map((item) => item.vendor_id));
 
-  const settings = siteSettingsJson as { voyagerDiscountPercent?: number; voyagerDiscountLabel?: string };
-  const discountPercent = settings.voyagerDiscountPercent ?? 5;
-  const voyagerLabel = settings.voyagerDiscountLabel ?? 'Voyager Discount available';
-  const discountFactor = (100 - discountPercent) / 100;
+  // Charlie's agreed model: the fare carries an 18% supplier commission, and
+  // 15% of that pool is given back to the customer. 15% of 18% = 2.7% off the
+  // fare, shown as a struck-through full price and the lower price beside it.
+  const settings = siteSettingsJson as {
+    commissionBasePercent?: number;
+    commissionSharePercent?: number;
+    commissionShareLabel?: string;
+  };
+  const commissionBase = settings.commissionBasePercent ?? 18;
+  const commissionShare = settings.commissionSharePercent ?? 15;
+  const shareBackPercent = (commissionBase * commissionShare) / 100;
+  const discountFactor = (100 - shareBackPercent) / 100;
+  const shareLabel = settings.commissionShareLabel ?? `${commissionShare}% of our commission back`;
 
   const portImages = (portImagesJson as { ports: Record<string, { href: string }> }).ports;
 
@@ -162,7 +171,8 @@ export async function getCruiseData(): Promise<CruiseData> {
       portList(cruise.ports, exclusions),
     ];
     if (mode === 'fly') details.push('<strong>Flights &amp; transfers included</strong>');
-    details.push('<strong>Premium Drinks Available</strong>', 'Gratuities Included', voyagerLabel);
+    details.push('<strong>Premium Drinks Available</strong>', 'Gratuities Included');
+    if (mode !== 'fly') details.push(shareLabel);
 
     const basePrice = mode === 'fly' ? (cruise.flyPrice ?? cruise.fromPrice) : cruise.fromPrice;
     const discounted = mode === 'fly' ? basePrice : Math.round(basePrice * discountFactor);
@@ -218,8 +228,8 @@ export async function getCruiseData(): Promise<CruiseData> {
       if (drinksIndex !== -1) {
         updated.details[drinksIndex] = `<strong>Premium Drinks ${drinksIncluded ? 'Included' : 'Available'}</strong>`;
       }
-      const voyagerIndex = updated.details.findIndex((d) => d?.includes('Voyager Discount'));
-      if (voyagerIndex !== -1 && info.comments) updated.details[voyagerIndex] = info.comments;
+      const shareIndex = updated.details.findIndex((d) => d === shareLabel);
+      if (shareIndex !== -1 && info.comments) updated.details[shareIndex] = info.comments;
       updated.blurb = info.blurb;
       return updated;
     });
