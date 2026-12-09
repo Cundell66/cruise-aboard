@@ -3,6 +3,7 @@ import cruiseSnapshotJson from "@/data/cruise-data.json";
 import itineraryImages from "@/lib/itinerary-images.json";
 import featuredCruisesJson from "../../content/featured-cruises.json";
 import siteSettingsJson from "../../content/site-settings.json";
+import portImagesJson from "@/lib/port-images.json";
 
 interface FeaturedCruiseInfo {
   vendor_id: string;
@@ -97,9 +98,44 @@ export async function getCruiseData(): Promise<CruiseData> {
   const voyagerLabel = settings.voyagerDiscountLabel ?? 'Voyager Discount available';
   const discountFactor = (100 - discountPercent) / 100;
 
+  const portImages = (portImagesJson as { ports: Record<string, { href: string }> }).ports;
+
+  // Fly-cruise itineraries list countries rather than ports, so give each
+  // country a representative destination photo rather than a ship exterior.
+  const COUNTRY_TO_CITY: Record<string, string> = {
+    Italy: 'Civitavecchia', Spain: 'Barcelona', France: 'Marseille', Malta: 'Valletta',
+    Portugal: 'Lisbon', Greece: 'Corfu', Croatia: 'Dubrovnik', Netherlands: 'Rotterdam',
+    Germany: 'Hamburg', Norway: 'Oslo', Belgium: 'Zeebrugge', Morocco: 'Casablanca',
+    Tunisia: 'La Goulette', Montenegro: 'Kotor', Slovenia: 'Koper', Denmark: 'Copenhagen',
+    Iceland: 'Reykjavik', Ireland: 'Cork', 'United Kingdom': 'Southampton',
+  };
+
+  const hashOf = (value: string): number => {
+    let hash = 0;
+    for (let i = 0; i < value.length; i += 1) hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+    return hash;
+  };
+
+  // Image priority: the hand-curated MSC itinerary art, then a destination port
+  // photo (rotated deterministically per sailing so the grid is not repetitive),
+  // then a country photo, then the ship.
   const imageFor = (cruise: SnapshotCruise): string => {
     const itinerary = itineraryMap.get(cruise.id);
     if (itinerary?.imageUrl) return itinerary.imageUrl;
+
+    const home = (cruise.fromPort ?? '').toLowerCase();
+    const withPhotos = cruise.ports.filter(
+      (port) => port.trim().toLowerCase() !== home && portImages[port]?.href,
+    );
+    if (withPhotos.length) {
+      return portImages[withPhotos[hashOf(cruise.ref) % withPhotos.length]].href;
+    }
+
+    for (const port of cruise.ports) {
+      const city = COUNTRY_TO_CITY[port.trim()];
+      if (city && portImages[city]?.href) return portImages[city].href;
+    }
+
     return snapshot.shipImages[cruise.ship] ?? PLACEHOLDER;
   };
 

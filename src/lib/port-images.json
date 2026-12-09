@@ -1,0 +1,641 @@
+{
+  "generatedAt": "2026-12-09T18:36:05.062Z",
+  "ports": {
+    "Southampton": {
+      "href": "https://assets.widgety.co.uk/2022/03/17/10/12/43/c9c5d656-ac0d-4fda-b174-5f6fe4bc4576/Southampton%201.jpg",
+      "credit": "Colin Osborne, Unsplash",
+      "name": "Gbsou Southampton   Colin Osborne",
+      "sourcePort": "Southampton"
+    },
+    "Zeebrugge": {
+      "href": "https://assets.widgety.co.uk/2023/04/06/16/00/04/355780a4-dbe0-4259-b301-14968354a641/BEZEE%20Zeebrugge%20Sea%20Ben%20Kerckx.jpg",
+      "credit": "Ben Kerckx",
+      "name": "Bezee Zeebrugge Sea Ben Kerckx",
+      "sourcePort": "Zeebrugge"
+    },
+    "Cherbourg": {
+      "href": "https://assets.widgety.co.uk/2024/10/03/09/38/57/a70f6e3a-2693-440f-98e2-80caee8125d5/port-6920173.jpg",
+      "credit": "Image by Franck Barske from Pixabay",
+      "name": "The Marina At Cherbourg",
+      "sourcePort": "Cherbourg"
+    },
+    "Kirkwall": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/55/fdc35073-2c67-4a3a-8c2c-e4ed4aded1cb/town-1008684%20_1_.jpg",
+      "credit": "Image from Pixabay",
+      "name": "Kirkwall",
+      "sourcePort": "Kirkwall, Orkney Islands"
+    },
+    "Skjolden": {
+      "href": "https://assets.widgety.co.uk/2024/09/27/11/04/44/c78e4a5b-3a25-4a5e-9751-d592facbcec0/fjord-3811244.jpg",
+      "credit": "Image by Enrique from Pixabay",
+      "name": "Sailing Into Skjolden",
+      "sourcePort": "Skjolden"
+    },
+    "Nordfjordeid": {
+      "href": "https://assets.widgety.co.uk/2024/10/03/10/20/56/374099d5-c394-440c-a255-4c88e8c0953d/fjord-1515375.jpg",
+      "credit": "Image by Heiko Behn from Pixabay",
+      "name": "Fjord, Norway",
+      "sourcePort": "Nordfjordeid"
+    },
+    "Sandnes": {
+      "href": "https://assets.widgety.co.uk/2024/11/08/16/15/07/7e26a780-84a8-4d17-a3cb-5286606d3e71/fjord-1061589.jpg",
+      "credit": "Image by KjellTjetland from Pixabay",
+      "name": "Sandnes, Norway",
+      "sourcePort": "Sandnes"
+    },
+    "Brest": {
+      "href": "https://assets.widgety.co.uk/2024/10/23/17/21/34/7927ed5f-0616-4b22-9d51-a7c72d389eef/brest-4631892.jpg",
+      "credit": "Image by Aline (Алевтина) Mueller from Pixabay",
+      "name": "Brest, France",
+      "sourcePort": "Brest"
+    },
+    "Lisbon": {
+      "href": "https://assets.widgety.co.uk/2019/05/31/15/04/13/d093138f-c56f-4a80-a7ee-cbe8320a47c5/PTLIS%20Lisbon%20brown%20and%20white%20city%20panorama%20shot%20Suad%20Kamardeen.jpg",
+      "credit": "Suad Kamardeen",
+      "name": "Ptlis Lisbon Brown And White City Panorama Shot Suad Kamardeen",
+      "sourcePort": "Lisbon"
+    },
+    "Vigo": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/12/5cdbfca1-406f-4947-91ec-62202a02bac8/alejandro-pinero-amerio-1DkkqQy2KEA-unsplash.jpg",
+      "credit": "Photo by Alejandro Piñero Amerio on Unsplash",
+      "name": "Vigo, Galicia, Spain",
+      "sourcePort": "Vigo"
+    },
+    "Lerwick": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/54/4a9a5c68-bad1-42ad-9ca2-c89b94750a32/landscape-3570511.jpg",
+      "credit": "Image by Peggychoucair from Pixabay",
+      "name": "Lerwick, Shetland Islands",
+      "sourcePort": "Lerwick, Shetland Islands"
+    },
+    "Molde Fjord": {
+      "href": "https://assets.widgety.co.uk/2019/12/09/12/39/22/b9359887-6804-430e-8499-013a93c81b46/NOMOL%20-%20Molde,%20Norway%20Photo%20Credit%20belongs%20to%20Dong%20Zhang.jpg",
+      "credit": "",
+      "name": "Nomol   Molde, Norway Photo Credit Belongs To Dong Zhang",
+      "sourcePort": "Molde"
+    },
+    "Alesund": {
+      "href": "https://assets.widgety.co.uk/2019/02/15/15/29/58/9884f20d-1475-472c-9883-b3adc63dc6ea/NOAES%20-%20Alesund%20-%20Aerial%20View%20of%20Alesund%20-%20Nicolai%20Berntsen.jpg",
+      "credit": "Nicolai Berntsen",
+      "name": "Noaes   Alesund   Aerial View Of Alesund   Nicolai Berntsen",
+      "sourcePort": "Ålesund"
+    },
+    "Haugesund": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/08/76705179-952d-4408-a875-ece5a34d7533/eloy-martinez-ctvlkswkNKA-unsplash.jpg",
+      "credit": "Photo by Eloy Martinez on Unsplash",
+      "name": "Wind Turbines, Haugesund, Norway",
+      "sourcePort": "Haugesund"
+    },
+    "La Rochelle": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/41/cab4fdeb-e2ac-48a6-8cf3-72a0f0fa0051/pexels-arthur-davion-273401079-12871833.jpg",
+      "credit": "Photo by Arthur Davion",
+      "name": "La Rochelle, Nouvelle Aquitaine, France",
+      "sourcePort": "La Rochelle"
+    },
+    "Bilbao": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/11/0c434f0d-394b-4723-a434-ba24269136eb/yves-alarie-Er_Z4qZHIEI-unsplash.jpg",
+      "credit": "Photo by Yves Alarie on Unsplash",
+      "name": "Bilbao, Spain",
+      "sourcePort": "Bilbao"
+    },
+    "La Coruna": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/46/1ca49c63-acdd-401e-93de-9406eefd7934/bun-yamin-yBWB2VndkzQ-unsplash.jpg",
+      "credit": "Photo by Bün Yamin on Unsplash",
+      "name": "La Coruña, Spain",
+      "sourcePort": "La Coruña"
+    },
+    "Gibraltar": {
+      "href": "https://assets.widgety.co.uk/2019/05/31/13/22/07/1ae26660-4881-4150-96f1-cede650486bc/GIGIB%20Gibraltar%20green%20trees%20covered%20mountain%20michal%20mrozek.jpg",
+      "credit": " Michal Mrozek",
+      "name": "Gigib Gibraltar Green Trees Covered Mountain Michal Mrozek",
+      "sourcePort": "Gibraltar"
+    },
+    "Olden": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/04/7ac6a026-e21b-409f-883c-c252f021a6f8/laura-b-lzrrvJ7jqYk-unsplash.jpg",
+      "credit": "Photo by Laura B on Unsplash",
+      "name": "Oldedalen, Olden, Norway",
+      "sourcePort": "Olden"
+    },
+    "Stavanger": {
+      "href": "https://assets.widgety.co.uk/2020/03/03/08/48/41/bf607a03-50be-4e4f-a3c3-848eb90340ea/NOSVG%20-%20Stavanger,%20Norway%20-%20PC%20Alexey%20Topolyankskiy.jpg",
+      "credit": "PC Alexey Topolyankskiy",
+      "name": "Nosvg   Stavanger, Norway   Pc Alexey Topolyankskiy",
+      "sourcePort": "Stavanger"
+    },
+    "Oslo": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/10/40/20/d1b3dc6a-384b-47db-8861-e3d529ee7b03/NOOSL%20-%20Oslo,%20Norway%20-%20photo%20credit%20belongs%20to%20Christoffer%20Engstrom.jpg",
+      "credit": "Christoffer Engstrom",
+      "name": "Noosl   Oslo, Norway   Photo Credit Belongs To Christoffer Engstrom",
+      "sourcePort": "Oslo"
+    },
+    "Copenhagen": {
+      "href": "https://assets.widgety.co.uk/2019/03/01/09/21/45/2620efea-834a-47cd-85c9-5b4830a0b10f/DKCPH%20-%20Copenhagen%20-%20Canalboat%20and%20boat%20rental%20at%20Christianshavn%20canal%20-%20www.copenhagenmediacenter.com,%20Ty%20Stange.jpg",
+      "credit": "www.copenhagenmediacenter.com, Ty Stange",
+      "name": "Dkcph   Copenhagen   Canalboat And Boat Rental At Christianshavn Canal   Www.Copenhagenmediacenter.Com, Ty Stange",
+      "sourcePort": "Copenhagen"
+    },
+    "Le Havre": {
+      "href": "https://assets.widgety.co.uk/2020/03/03/08/48/34/806c99cf-9711-4218-8569-141206010e9b/FRLEH%20-%20Le%20Havre,%20France%20-%20PC%20Antoine%20Petitteville.jpg",
+      "credit": "",
+      "name": "Frleh   Le Havre, France   Pc Antoine Petitteville",
+      "sourcePort": "Le Havre"
+    },
+    "Rotterdam": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/10/35/23/8056df36-565c-4cf5-b016-6f33dbf146aa/NLRTM%20-%20Rotterdam,%20Netherlands%20-%20photo%20credit%20belongs%20to%20Miles%20Vanderlooven.jpg",
+      "credit": null,
+      "name": "Nlrtm   Rotterdam, Netherlands   Photo Credit Belongs To Miles Vanderlooven",
+      "sourcePort": "Rotterdam"
+    },
+    "Hamburg": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/13/32/14/38a18d22-ebc0-436f-80aa-500149d2f297/DEHAM%20-%20Hamburg,%20Germany%20-%20photo%20credit%20belongs%20Adrian%20Degner.jpg",
+      "credit": "Adrian Degner",
+      "name": "Deham   Hamburg, Germany   Photo Credit Belongs Adrian Degner",
+      "sourcePort": "Hamburg"
+    },
+    "Santa Cruz de Tenerife": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/10/05/49/f207a732-24e4-4915-9580-03533b268d98/ESSCT%20-%20Santa%20Cruz%20de%20Tenerife,%20Spain%20-%20photo%20credit%20belongs%20to%20Christian%20Buehner.jpg",
+      "credit": "Christian Buehner",
+      "name": "Essct   Santa Cruz De Tenerife, Spain   Photo Credit Belongs To Christian Buehner",
+      "sourcePort": "Santa Cruz de Tenerife"
+    },
+    "Arrecife de Lanzarote": {
+      "href": "https://assets.widgety.co.uk/2024/09/06/10/18/33/eff213d3-8ffd-431e-b023-ffee53d55cff/michael-schreiber-04CnsGwTEUk-unsplash.jpg",
+      "credit": "Photo by Michael Schreiber on Unsplash",
+      "name": "Arrecife Harbor, Lanzarote",
+      "sourcePort": "Arrecife, Lanzarote"
+    },
+    "Funchal": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/07/57/44/29e9aae0-9a57-4c0c-a4a8-ec17fcfc1882/PTFNC%20-%20Funchal,%20Madeira,%20Portugal%20-%20Photo%20credit%20Alex%20Tudor.jpg",
+      "credit": "Alex Tudor",
+      "name": "Ptfnc   Funchal, Madeira, Portugal   Photo Credit Alex Tudor",
+      "sourcePort": "Funchal, Madeira"
+    },
+    "Puerto del Rosario": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/50/3afac81f-1cda-49af-854e-54170267f78d/church-4326985.jpg",
+      "credit": "Image by Esteban Rodriguez from Pixabay",
+      "name": "Puerto Del Rosario Church, Spain",
+      "sourcePort": "Puerto del Rosario, Fuerteventura"
+    },
+    "Santa Cruz de La Palma": {
+      "href": "https://assets.widgety.co.uk/2024/09/06/10/18/30/417cb66d-c443-4b71-a726-c6cbcfb4764d/santa-cruz-2783621.jpg",
+      "credit": "Image by Guillermo Enrique Menze from Pixabay",
+      "name": "Santa Cruz, Tenerife",
+      "sourcePort": "Santa Cruz de La Palma"
+    },
+    "Rio de Janeiro": {
+      "href": "https://assets.widgety.co.uk/2019/05/31/14/06/24/0e7802f7-d89b-4436-b2af-ee93a2ea14aa/BRRIO%20Rio%20De%20Naneiro%20aerial%20photography%20of%20cityscape%20near%20sea%20agustin%20diaz.jpg",
+      "credit": "Agustin Diaz",
+      "name": "Brrio Rio De Janeiro Aerial Photography Of Cityscape Near Sea Agustin Diaz",
+      "sourcePort": "Rio de Janeiro"
+    },
+    "Gijon": {
+      "href": "https://assets.widgety.co.uk/2024/10/03/09/54/30/39f44146-7c1a-4c9e-8a1c-b3fc85b445c1/leopold-stenger-WDJP4MCH4gg-unsplash.jpg",
+      "credit": "Photo by Leopold Stenger on Unsplash",
+      "name": "Laboral Ciudad De La Cultura, Calle Luis Moya Blanco, Gijón, Spain",
+      "sourcePort": "Gijón"
+    },
+    "Cadiz": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/13/08/31/f42c065c-1974-427f-9ed4-6bc1a580ab9d/ESCAD%20-%20C%C3%A1diz,%20Spain%20-%20photo%20credit%20belongs%20to%20Jorge%20Fernandez%20Salas%201.jpg",
+      "credit": "Jorge Fernandez Salas ",
+      "name": "Escad   Cádiz, Spain   Photo Credit Belongs To Jorge Fernandez Salas 1",
+      "sourcePort": "Cádiz"
+    },
+    "Salvador": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/43/2b44018c-bbca-4887-9468-d2e982b76317/salvador-2379443.jpg",
+      "credit": "Image by soel84 from Pixabay",
+      "name": "Salvador De Bahia",
+      "sourcePort": "Salvador de Bahia"
+    },
+    "Santos": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/05/63705047-1028-4949-9c94-e32eb4ad33a9/julia-bazzi-G0QfMYw3JtY-unsplash.jpg",
+      "credit": "Photo by Julia Bazzi on Unsplash",
+      "name": "Santos, State Of São Paulo, Brazil",
+      "sourcePort": "Santos"
+    },
+    "Aarhus": {
+      "href": "https://assets.widgety.co.uk/2024/10/23/17/21/28/5baa858f-b294-4ef3-841b-4c395460c5b9/here-to-travel-fWbGg19Pnjo-unsplash.jpg",
+      "credit": "Photo by Here To Travel on Unsplash",
+      "name": "Aarhus, Denmark",
+      "sourcePort": "Aarhus"
+    },
+    "Cork": {
+      "href": "https://assets.widgety.co.uk/2024/10/23/17/21/23/491b8aa7-72d8-4930-9e7c-d5681514e424/kieran-sheehan-tKIw44Q2Zro-unsplash.jpg",
+      "credit": "Photo by Kieran Sheehan on Unsplash",
+      "name": "Cork, Ireland",
+      "sourcePort": "Cork"
+    },
+    "Liverpool": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/51/872e800b-ddf0-4e55-9d84-ca0e4199164b/liverpool-2538914.jpg",
+      "credit": "Image by Alan Wright from Pixabay",
+      "name": "The Waterfront At Liverpool",
+      "sourcePort": "Liverpool"
+    },
+    "Belfast": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/45/bbff988e-49bb-40ee-9203-ea991c760072/mert-kuzu-c5RClDsVJuw-unsplash.jpg",
+      "credit": "Photo by Mert Kuzu on Unsplash",
+      "name": "Belfast, Northern Island, Uk",
+      "sourcePort": "Belfast"
+    },
+    "Greenock": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/59/4dc6edaf-e17c-4a24-bfb6-bb6c56a0eb7c/adrian-hunter-7ygRPsrgBD0-unsplash.jpg",
+      "credit": "Photo by Adrian Hunter on Unsplash",
+      "name": "Loch Thom, Greenock, Uk",
+      "sourcePort": "Greenock"
+    },
+    "Vik i Sogn": {
+      "href": "https://assets.widgety.co.uk/2024/10/23/18/21/33/f7e523a6-621e-404f-822b-4273654a2b9b/oliver-kiss--KEPbYG-nNg-unsplash.jpg",
+      "credit": "Photo by Oliver Kiss on Unsplash",
+      "name": "Vik, Norway",
+      "sourcePort": "Vik"
+    },
+    "Skagen": {
+      "href": "https://assets.widgety.co.uk/2024/09/27/11/04/37/183f9c49-b61d-40f6-8a01-33a99b96f055/lighthouse-5606162.jpg",
+      "credit": "Image by Julian Hacker from Pixabay",
+      "name": "Skagen, Denmark",
+      "sourcePort": "Skagen"
+    },
+    "Malaga": {
+      "href": "https://assets.widgety.co.uk/2019/06/04/11/13/02/1f8a79a7-7f30-400d-a4df-69cc97edaebb/ESAGP%20Malaga%20empty%20seats%20and%20tables%20in%20between%20buildings%20during%20daytime%20Jonas%20Hoss.jpg",
+      "credit": "Jonas Hoss",
+      "name": "Esagp Malaga Empty Seats And Tables In Between Buildings During Daytime Jonas Hoss",
+      "sourcePort": "Málaga"
+    },
+    "Alicante": {
+      "href": "https://assets.widgety.co.uk/2023/04/05/12/35/49/0ee23fd4-ac62-4eaa-b1bd-0c23eb9d01a5/ESALC%20Alicante%20Beach%20Vicente%20Viana.jpg",
+      "credit": "Vicente Viana",
+      "name": "Esalc Alicante Beach Vicente Viana",
+      "sourcePort": "Alicante"
+    },
+    "Ibiza": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/13/52/10/43a2e5e7-b09e-41f9-87cc-088c1e3e2b9b/ESIBZ%20-%20Ibiza,%20Spain%20-%20Adrien%20Prv.jpg",
+      "credit": null,
+      "name": "Esibz   Ibiza, Spain   Adrien Prv",
+      "sourcePort": "Ibiza"
+    },
+    "Tarragona": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/55/ed98e2ee-3cb7-467e-8470-95034312363e/aqueduct-3754932.jpg",
+      "credit": "Image by markedel from Pixabay",
+      "name": "Aqueduct Of Tarragona",
+      "sourcePort": "Tarragona"
+    },
+    "Tangier": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/52/2a954d67-e9d4-4abe-82b1-140303ded711/robert-brands-s1qKwKC9N0g-unsplash.jpg",
+      "credit": "by Robert Brands from Unsplash",
+      "name": "Tangier, Morocco",
+      "sourcePort": "Tangier"
+    },
+    "Leixoes": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/55/5843228d-b6e7-4ac2-9915-b35c3d5df6e5/joao-melo-3QFhZrCzQok-unsplash.jpg",
+      "credit": "Photo by João Melo on Unsplash",
+      "name": "Terminal De Cruzeiros Do Porto De Leixões, Matosinhos, Portugal",
+      "sourcePort": "Leixões"
+    },
+    "Bridgetown": {
+      "href": "https://assets.widgety.co.uk/2019/02/15/15/29/57/59cf93f8-fb33-47aa-b88f-809efc10f200/Barabados%20-%20Bridgetown%20-%20Boardwalk%20-%C2%A9%20The%20Club%20Barbados,%20Elite%20Island%20Resorts.jpg",
+      "credit": "© The Club Barbados, Elite Island Resorts",
+      "name": "Bbbgi   Bridgetown   Boardwalk  © The Club Barbados, Elite Island Resorts",
+      "sourcePort": "Bridgetown"
+    },
+    "Barbados": {
+      "href": "https://assets.widgety.co.uk/2024/11/06/15/26/56/d2644e68-a56a-4949-aa78-423420cd44fe/nadiia-ploshchenko-xflnkVBM0KM-unsplash.jpg",
+      "credit": "Photo by Nadiia Ploshchenko on Unsplash",
+      "name": "Bar, Montenegro",
+      "sourcePort": "Bar"
+    },
+    "Saint Vincent & The Grenadines": {
+      "href": "https://assets.widgety.co.uk/2024/10/03/10/20/57/1f6bd744-f396-4341-9374-f20d6954d9ae/st-vincent-and-the-grenadines-3630921.jpg",
+      "credit": "Image by Ernie A. Stephens from Pixabay",
+      "name": "Saint Vincent And The Grenadines",
+      "sourcePort": "Saint Vincent"
+    },
+    "Martinique": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/55/7884a21c-7541-4391-9f60-13981c120614/orion-sGhFriJrfSI-unsplash.jpg",
+      "credit": "Photo by Orion on Unsplash",
+      "name": "Grande Anse Des Salines , Sainte Anne, Martinique",
+      "sourcePort": "Martinique"
+    },
+    "Saint Kitts and Nevis": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/01/b07812c6-0d59-45fe-b784-59315efe0dfe/mark-s-650lErxpQZA-unsplash.jpg",
+      "credit": "Photo by Mark S on Unsplash",
+      "name": "Nevis, Saint Kitts And Nevis",
+      "sourcePort": "Saint Kitts"
+    },
+    "Antigua and Barbuda": {
+      "href": "https://assets.widgety.co.uk/2024/09/27/11/04/44/ef92e50b-2044-40ca-9985-64f001e795dc/caribbean-2585115.jpg",
+      "credit": "Image by neufal54 from Pixabay",
+      "name": "Shirley Heights At Antigua",
+      "sourcePort": "Antigua"
+    },
+    "Naples": {
+      "href": "https://assets.widgety.co.uk/2019/02/22/12/36/01/8d014187-1abb-4df2-bf33-1f714972038c/ITNAP%20-%20Naples%20-%20Castello%20Aragonese%20Ischia%20-%20FOTOTECA%20ENIT.jpg",
+      "credit": "©FOTOTECA ENIT",
+      "name": "Itnap   Naples   Castello Aragonese Ischia   Fototeca Enit",
+      "sourcePort": "Naples"
+    },
+    "Livorno": {
+      "href": "https://assets.widgety.co.uk/2019/04/24/11/23/11/7771ddc5-0f89-4d15-85e3-5a14a96087e6/ITLIV%20-%20Livorno%20-%20Paddleboat%20at%20Sunset%20-%20Tim%20Vanderhoydonck.jpg",
+      "credit": "Tim Vanderhoydonck",
+      "name": "Itliv   Livorno   Paddleboat At Sunset   Tim Vanderhoydonck",
+      "sourcePort": "Livorno"
+    },
+    "Marseille": {
+      "href": "https://assets.widgety.co.uk/2019/02/08/12/38/49/34522270-b765-406e-a5a9-bbf2e8f02c98/FRMRS%20-%20Marseille%20-%20Fireworks%20View%20Port%20-%20arthur%20aldyrkhanov.jpg",
+      "credit": "Photograph by Arthur Aldyrkhanov",
+      "name": "Frmrs   Marseille   Fireworks View Port   Arthur Aldyrkhanov",
+      "sourcePort": "Marseille"
+    },
+    "Barcelona": {
+      "href": "https://assets.widgety.co.uk/2024/10/17/14/25/49/05aa719f-2d8d-40b3-b6a0-fd3a41f242cd/enes-f-DvU93UhTs-unsplash.jpg",
+      "credit": "Enes F, Unsplash",
+      "name": "Barcelona Beach",
+      "sourcePort": "Barcelona"
+    },
+    "La Goulette": {
+      "href": "https://assets.widgety.co.uk/2024/09/06/10/18/33/7c46375b-fa05-49a1-b57b-edc978324aa5/tunisia-1004116.jpg",
+      "credit": "Image by ziedkammoun from Pixabay",
+      "name": "Tunis Sunset, Tunisia",
+      "sourcePort": "La Goulette"
+    },
+    "Palermo": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/07/31/01/0dddfb4f-ebf7-4c8d-b4ba-b9f29627b881/ITPMO%20-%20Palermo,%20Italy%20-%20Photo%20credit%20belongs%20to%20Carlo%20Columba.jpg",
+      "credit": "Carlo Columba",
+      "name": "Itpmo   Palermo, Italy   Photo Credit Belongs To Carlo Columba",
+      "sourcePort": "Palermo"
+    },
+    "Cagliari": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/13/45/59/df6a12af-88d3-4fcd-9da9-818dc624a639/ITCAG%20-%20Cagliari,%20Italy%20-%20Roman%20Kraft.jpg",
+      "credit": "Roman Kraft",
+      "name": "Itcag   Cagliari, Italy   Roman Kraft",
+      "sourcePort": "Cagliari"
+    },
+    "Civitavecchia": {
+      "href": "https://assets.widgety.co.uk/2019/02/08/12/38/53/6c396dad-0eb9-43fd-91e5-3a81d62014f1/ITROM%20-%20Rome%20-%20Colosseum%20-%20mathew%20schwartz.jpg",
+      "credit": "Photograph by Matthew Schwartz",
+      "name": "Itrom   Rome   Colosseum   Mathew Schwartz",
+      "sourcePort": "Civitavecchia"
+    },
+    "Cannes": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/11/27/08/e996ab10-6b57-499f-ad50-a2d4f7c04785/FRCEQ%20-%20Cannes,%20France%20-%20photo%20credit%20belongs%20to%20Barna%20Bartis.jpg",
+      "credit": "Barna Bartis",
+      "name": "Frceq   Cannes, France   Photo Credit Belongs To Barna Bartis",
+      "sourcePort": "Cannes"
+    },
+    "Palma de Mallorca": {
+      "href": "https://assets.widgety.co.uk/2023/03/14/19/18/17/e68c5340-c1ba-49d6-98d8-bc6b244d5612/ESPMI%20-%20Palma%20de%20Mallorca.jpg",
+      "credit": null,
+      "name": "Palma De Mallorca",
+      "sourcePort": "Palma de Mallorca"
+    },
+    "Genoa": {
+      "href": "https://assets.widgety.co.uk/2019/02/11/13/29/40/34e0178a-eb93-4096-bc7c-1674f26b66fb/ITGOA%20-%20Genoa%20-%20Calata%20Cattaneo%20-%20Erin%20Doering.jpg",
+      "credit": "Photograph by Erin Doering",
+      "name": "Itgoa   Genoa   Calata Cattaneo   Erin Doering",
+      "sourcePort": "Genoa"
+    },
+    "La Spezia": {
+      "href": "https://assets.widgety.co.uk/2020/03/03/08/48/35/5d7e05e3-5087-4a1b-a250-388909efeab2/ITSPE%20-%20La%20Spezia,%20Italy%20-%20PC%20Alev%20Takil.jpg",
+      "credit": null,
+      "name": "Itspe   La Spezia, Italy   Pc Alev Takil",
+      "sourcePort": "La Spezia"
+    },
+    "Valencia": {
+      "href": "https://assets.widgety.co.uk/2019/05/31/16/31/13/1394a347-544e-48fd-96db-0f7e6a8a1505/ESVLC%20Valencia%20City%20of%20the%20Arts%20and%20the%20Sciences%20Zebbache%20Djoubair.jpg",
+      "credit": "Zebbache Djoubair",
+      "name": "Esvlc Valencia City Of The Arts And The Sciences Zebbache Djoubair",
+      "sourcePort": "Valencia"
+    },
+    "Kingstown": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/03/304140ba-fd96-44ef-a92d-45571def500c/ernie-a-stephens-FOIR2l4yf-k-unsplash.jpg",
+      "credit": "Photo by Ernie A. Stephens on Unsplash",
+      "name": "St Vincent And The Grenadines",
+      "sourcePort": "Kingstown"
+    },
+    "Saint George": {
+      "href": "https://assets.widgety.co.uk/2024/10/23/18/21/03/dce5a27e-f91a-4f9a-8a2a-86f5faa0ca95/anushree-deshpande-E1UnJd7gsaE-unsplash.jpg",
+      "credit": "Photo by Anushree Deshpande on Unsplash",
+      "name": "St",
+      "sourcePort": "Saint George"
+    },
+    "Fort de France": {
+      "href": "https://assets.widgety.co.uk/2024/09/06/10/18/40/e450af4e-af9b-478b-8c1b-759982a6278a/wil-zaid-aqgOVd7LdfQ-unsplash.jpg",
+      "credit": "Photo by Wil ZAID on Unsplash",
+      "name": "Fort De France, Capital Of Martinique",
+      "sourcePort": "Fort-de-France"
+    },
+    "Pointe-a-Pitre": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/40/5a63ed7f-869f-49b2-8f48-3deebde80e69/irina-verdier-ctYdTgOrtNg-unsplash.jpg",
+      "credit": "Photo by Irina Verdier on Unsplash",
+      "name": "Palm Trees, Guadeloupe",
+      "sourcePort": "Pointe-à-Pitre"
+    },
+    "Philipsburg": {
+      "href": "https://assets.widgety.co.uk/2019/02/22/12/36/04/dbd31a9e-1ac2-4108-ac55-015f375d3b59/SXPHI%20-%20Philipsburg%20-%20Beach%20-%20%C2%A9%20St.%20Maarten%20Tourist%20Bureau.jpg",
+      "credit": "©St. Maarten Tourist Bureau",
+      "name": "Sxphi   Philipsburg   Beach   © St. Maarten Tourist Bureau",
+      "sourcePort": "Philipsburg"
+    },
+    "Messina": {
+      "href": "https://assets.widgety.co.uk/2019/12/09/13/00/39/3f77179f-2e68-4cfb-a1bd-84be345a5091/ITMSN%20-%20Messina,%20Italy%20PC%20to%20Alex%20Subias%201.jpg",
+      "credit": "Alex Subias",
+      "name": "Itmsn   Messina, Italy Pc To Alex Subias 1",
+      "sourcePort": "Messina"
+    },
+    "Valletta": {
+      "href": "https://assets.widgety.co.uk/2023/03/14/19/18/03/43e36170-0996-4cc0-b447-ad802739bb46/MTMLA%20-%20Alleyway.jpg",
+      "credit": null,
+      "name": "Valletta, Alleyway",
+      "sourcePort": "Valletta"
+    },
+    "Casablanca": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/40/3af330e6-304d-471c-b923-8c8c395cb610/chaoyue-ding-tvn5IIZtnEU-unsplash.jpg",
+      "credit": "Photo by Chaoyue Ding on Unsplash",
+      "name": "Hassan Ii Mosque, Casablanca, Morocco",
+      "sourcePort": "Casablanca"
+    },
+    "Kiel": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/14/20/53/5fed7144-d635-4c8b-bee5-38f321ea663a/DEKEL%20-%20Kiel,%20Germany%20-%20Thomas%20Grams.jpg",
+      "credit": "Thomas Grams",
+      "name": "Dekel   Kiel, Germany   Thomas Grams",
+      "sourcePort": "Kiel"
+    },
+    "Maceio": {
+      "href": "https://assets.widgety.co.uk/2024/09/27/11/04/44/d56d4cf5-a246-4f45-a96d-9de70c6bad0f/maceio-299107.jpg",
+      "credit": "Image by tupesa from Pixabay",
+      "name": "Beach At Maceio",
+      "sourcePort": "Maceió"
+    },
+    "Ilhabela": {
+      "href": "https://assets.widgety.co.uk/2024/10/03/10/21/03/a2bfd2d7-a6cc-4398-a96f-29affcde93f9/christian-felix-moller-somers-qQF8Y1kA60g-unsplash.jpg",
+      "credit": "Photo by Christian Felix MÃ¶ller Somers on Unsplash",
+      "name": "Ilhabela, Sp, Brasil",
+      "sourcePort": "Ilhabela"
+    },
+    "Dubrovnik": {
+      "href": "https://assets.widgety.co.uk/2019/04/24/12/16/58/ca97deac-6643-47c8-ab2c-feaa279dc6ed/HRDBV%20-%20Dubrovnik%20-%20Cathedral.jpg",
+      "credit": null,
+      "name": "Hrdbv   Dubrovnik   Cathedral",
+      "sourcePort": "Dubrovnik"
+    },
+    "Split": {
+      "href": "https://assets.widgety.co.uk/2019/06/12/11/11/03/bc487bf2-d9be-4528-afc3-28c4182b900f/HRSPU%20Split%20aerial%20photography%20of%20concrete%20buildings%20Spencer%20Davis.jpg",
+      "credit": "Spencer Davis",
+      "name": "Hrspu Split Aerial Photography Of Concrete Buildings Spencer Davis",
+      "sourcePort": "Split"
+    },
+    "Corfu": {
+      "href": "https://assets.widgety.co.uk/2019/12/09/13/08/35/197ea4e0-50eb-4ff0-af76-0aec773dcbde/GRCFU%20-%20Corfu,%20Greece%20PC%20to%20Karolis%20Puidokas.jpg",
+      "credit": null,
+      "name": "Grcfu   Corfu, Greece Pc To Karolis Puidokas",
+      "sourcePort": "Corfu"
+    },
+    "Piraeus": {
+      "href": "https://assets.widgety.co.uk/2019/03/01/09/21/48/61bc929f-0b74-4e37-b3ba-0ea447cb3db7/GRATH%20-%20Athens%20-%20Acropolis.jpg",
+      "credit": null,
+      "name": "Grath   Athens   Acropolis",
+      "sourcePort": "Piraeus"
+    },
+    "Santorini": {
+      "href": "https://assets.widgety.co.uk/2023/12/22/07/57/49/69ed21bf-a158-493a-8ac9-c8674d9b9ab9/GRATN%20-%20Santorini%20-%20Street%20Buildings.jpg",
+      "credit": null,
+      "name": "Gratn   Santorini   Street Buildings",
+      "sourcePort": "Santorini"
+    },
+    "Mykonos": {
+      "href": "https://assets.widgety.co.uk/2019/12/09/12/14/03/cb84d105-bf75-441e-a404-8ace09f5a100/GRJMK%20-%20Mykonos,%20Greece%20Photo%20credit%20belongs%20to%20Alex%20Korolkoff.jpg",
+      "credit": null,
+      "name": "Grjmk   Mykonos, Greece Photo Credit Belongs To Alex Korolkoff",
+      "sourcePort": "Mykonos"
+    },
+    "Katakolon": {
+      "href": "https://assets.widgety.co.uk/2020/03/04/11/53/25/bd78769b-46e4-43fe-a566-7952ba6fa611/GRKAK%20-%20Katakolon,%20Greece%20-%20Viola%20'.jpg",
+      "credit": null,
+      "name": "Grkak   Katakolon, Greece   Viola '",
+      "sourcePort": "Katakolon"
+    },
+    "Kotor": {
+      "href": "https://assets.widgety.co.uk/2019/12/09/12/48/59/330cc1d5-d7a6-4a59-bb10-ea6cdf97bcc8/MEKOT%20-%20Kotor,%20Montenegro%20Photo%20credit%20belongs%20to%20George%20Kedenburg%20III.jpg",
+      "credit": "",
+      "name": "Mekot   Kotor, Montenegro Photo Credit Belongs To George Kedenburg Iii",
+      "sourcePort": "Kotor"
+    },
+    "Ancona": {
+      "href": "https://assets.widgety.co.uk/2024/09/27/11/04/41/853d9a2b-04ff-479e-915e-7ecad2eb0834/the-basilica-of-loreto-2884628.jpg",
+      "credit": "Image by Laurentiu Adrian Cretu from Pixabay",
+      "name": "The Basilica Of Loreto, Ancona,",
+      "sourcePort": "Ancona"
+    },
+    "Ravenna": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/46/fa5bc43a-6269-471d-98b2-890f4d3e5ef6/church-2242370.jpg",
+      "credit": "Image by chatst2 from Pixabay",
+      "name": "Ravenna, Italy",
+      "sourcePort": "Ravenna"
+    },
+    "Trieste": {
+      "href": "https://assets.widgety.co.uk/2023/03/24/14/11/01/40938654-6de1-4025-9758-8b2f4f65dfa4/ITTRS%20-%20Trieste%20-%20Trieste.jpg",
+      "credit": null,
+      "name": "Trieste",
+      "sourcePort": "Trieste"
+    },
+    "Bari": {
+      "href": "https://assets.widgety.co.uk/2019/12/10/10/52/08/da03d7d5-f229-4f09-8179-3aca6f4582ab/ITBRI%20-%20Bari,%20Italy%20-%20photo%20credit%20belongs%20to%20Andrea%20Mininni.jpg",
+      "credit": "Andrea Mininni",
+      "name": "Itbri   Bari, Italy   Photo Credit Belongs To Andrea Mininni",
+      "sourcePort": "Bari"
+    },
+    "Brindisi": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/05/93af9b4e-dc27-421e-a6cf-008c8b44f07d/henrique-ferreira-LSGRM6m-e0o-unsplash.jpg",
+      "credit": "Photo by Henrique Ferreira on Unsplash",
+      "name": "Ostuni, Olive Fields, City, Brindisi, Italy",
+      "sourcePort": "Brindisi"
+    },
+    "Olbia": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/55/fc498fbd-603e-4818-8f40-51c422ed8f86/sardinia-2467683.jpg",
+      "credit": "Image by lutz from Pixabay",
+      "name": "Olbia",
+      "sourcePort": "Olbia"
+    },
+    "Athens": {
+      "href": "https://assets.widgety.co.uk/2019/03/01/09/21/48/61bc929f-0b74-4e37-b3ba-0ea447cb3db7/GRATH%20-%20Athens%20-%20Acropolis.jpg",
+      "credit": null,
+      "name": "Grath   Athens   Acropolis",
+      "sourcePort": "Athens"
+    },
+    "Heraklion": {
+      "href": "https://assets.widgety.co.uk/2023/03/15/17/03/08/c8d8fc63-9610-4bc7-822e-dc7b93fc79d0/GRHER%20-%20Heraklion%20Region.jpg",
+      "credit": null,
+      "name": "Heraklion Region",
+      "sourcePort": "Heraklion (Iraklion), Crete"
+    },
+    "Rhodes": {
+      "href": "https://assets.widgety.co.uk/2022/06/23/16/52/18/dbbc579b-7fa9-4126-be1d-c83c865289ae/serhat-beyazkaya-uInLh1mVAWg-unsplash.jpg",
+      "credit": "Photo by Serhat Beyazkaya",
+      "name": "White Buildings By The Sea, Rhodes",
+      "sourcePort": "Rhodes"
+    },
+    "Zadar": {
+      "href": "https://assets.widgety.co.uk/2023/04/06/15/35/33/875cbd65-c324-4ff2-85ce-6030e45cd936/HRZAD%20Zadar%20Sea.jpg",
+      "credit": null,
+      "name": "Hrzad Zadar Sea",
+      "sourcePort": "Zadar"
+    },
+    "Hvar": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/15/07/547fc5aa-bd31-4ec8-b643-3cd46c1f05fb/lawrence-chismorie-jyoDf25Lkzc-unsplash.jpg",
+      "credit": "Photo by Lawrence Chismorie on Unsplash",
+      "name": "Hvar, Croatia",
+      "sourcePort": "Hvar Island"
+    },
+    "Koper": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/59/078e94b7-d537-405e-83f0-019b3f76abe0/jure-pivk-0gYEIZMaqMQ-unsplash.jpg",
+      "credit": "Photo by Jure Pivk on Unsplash",
+      "name": "Koper, Slovenia",
+      "sourcePort": "Koper"
+    },
+    "Rijeka": {
+      "href": "https://assets.widgety.co.uk/2024/10/23/18/21/38/fa3e8e6d-a8da-4e0f-b097-c60f97108bb3/daniel-james-GBXij1plVLI-unsplash.jpg",
+      "credit": "Photo by daniel james on Unsplash",
+      "name": "Rijeka, Croatia",
+      "sourcePort": "Rijeka"
+    },
+    "Sibenik": {
+      "href": "https://assets.widgety.co.uk/2024/09/23/13/14/39/19d2f64f-e60d-4296-961e-2b5d369a617d/rick-govic-XSLVC_ugg1M-unsplash.jpg",
+      "credit": "Photo by Rick Govic on Unsplash",
+      "name": "Sibenik, Croatia",
+      "sourcePort": "Sibenik"
+    },
+    "Palamos": {
+      "href": "https://assets.widgety.co.uk/2024/09/24/08/46/57/49ca7f91-f203-49bc-9f62-23abff534e92/mael-balland-0nBgF8sixWA-unsplash.jpg",
+      "credit": "Photo by Maël BALLAND on Unsplash",
+      "name": "Palamós, Spain",
+      "sourcePort": "Palamós"
+    },
+    "Cartagena": {
+      "href": "https://assets.widgety.co.uk/2020/03/04/11/53/14/0510c2d4-3fba-45f1-8f42-8c3766b870fb/COCTG%20-%20Cartagena,%20Colombia%20-%20Angeles%20Balaguer.jpg",
+      "credit": "",
+      "name": "Coctg   Cartagena, Colombia   Angeles Balaguer",
+      "sourcePort": "Cartagena"
+    },
+    "Ajaccio": {
+      "href": "https://assets.widgety.co.uk/2019/12/09/11/40/45/dc13859e-c284-4b31-bf93-b5a2d2fbace5/FRAJA%20-%20Ajaccio,%20Corsica,%20France%20-%20pc%20to%20bmx22c.jpg",
+      "credit": null,
+      "name": "Fraja   Ajaccio, Corsica, France   Pc To Bmx22c",
+      "sourcePort": "Ajaccio, Corsica"
+    },
+    "Bastia": {
+      "href": "https://assets.widgety.co.uk/2024/10/03/09/39/15/180efd0e-913d-4918-b711-4109023d85d3/bastia-5245356.jpg",
+      "credit": "Image by CD_Photosaddict from Pixabay",
+      "name": "Bastia, Corsica",
+      "sourcePort": "Bastia"
+    },
+    "Setubal": {
+      "href": "https://assets.widgety.co.uk/2025/08/27/14/04/35/b69fee2d-39e4-477e-ade3-17878668936c/margarida-lopes-HfJ5edqE8_E-unsplash.jpg",
+      "credit": "Margarida Lopes",
+      "name": "Praia Dos Galapos, Setúbal, Portugal",
+      "sourcePort": "Setúbal"
+    },
+    "Portimao": {
+      "href": "https://assets.widgety.co.uk/2024/09/25/10/45/17/9fd260d7-dd74-4fbd-975d-ce7987cffacd/christopher-politano-dpZChaR6K0U-unsplash.jpg",
+      "credit": "Photo by Christopher Politano on Unsplash",
+      "name": "Portimão, Portugal",
+      "sourcePort": "Portimão"
+    }
+  }
+}

@@ -47,6 +47,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'assets.widgety.co.uk',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'www.widgety.co.uk',
         port: '',
         pathname: '/**',
